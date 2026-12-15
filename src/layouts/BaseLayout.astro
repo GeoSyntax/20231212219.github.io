@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
 import InkWaveCanvas from '../components/InkWaveCanvas.astro';
+import InkPlumCanvas from '../components/InkPlumCanvas.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 
 interface Props {
   title?: string;
@@ -68,12 +70,14 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <InkWaveCanvas />
+    <InkPlumCanvas />
     {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
     <Navbar />
     <main>
       <slot />
     </main>
     <Footer />
+    <CommandPalette />
 
     <!-- Liquid Glass specular light tracking (--mx, --my) for nav pills & paper cards -->
     <script is:inline>

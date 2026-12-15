@@ -1,0 +1,860 @@
+---
+import { getPublishedPosts, formatChineseDate } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+
+const essayIndex = posts.map((post) => ({
+  slug: post.id,
+  title: post.data.title,
+  summary: post.data.summary,
+  tags: post.data.tags,
+  date: formatChineseDate(post.data.date),
+  url: `/posts/${post.id}/`,
+}));
+
+const serializedEssays = JSON.stringify(essayIndex).replace(/</g, '\\u003c');
+---
+
+<script
+  type="application/json"
+  id="kunyu-cmdk-essays"
+  set:html={serializedEssays}
+></script>
+
+<div
+  class="cmdk-overlay"
+  id="cmdk-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="坤舆格物轩命令面板"
+  hidden
+>
+  <div class="cmdk-backdrop" id="cmdk-backdrop" aria-hidden="true"></div>
+
+  <div class="cmdk-dialog" id="cmdk-dialog">
+    <div class="cmdk-input-row">
+      <svg
+        class="cmdk-search-icon"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7.5" />
+        <line x1="20" y1="20" x2="16.4" y2="16.4" />
+      </svg>
+
+      <input
+        type="text"
+        id="cmdk-input"
+        class="cmdk-input"
+        placeholder="搜索随笔，或输入 plum / ink / theme / random / clear ..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索随笔或输入指令"
+        aria-autocomplete="list"
+        aria-controls="cmdk-results"
+      />
+
+      <button type="button" class="cmdk-esc" id="cmdk-close" aria-label="关闭命令面板">
+        ESC
+      </button>
+    </div>
+
+    <div class="cmdk-body" id="cmdk-results" role="listbox" aria-label="匹配结果"></div>
+
+    <div class="cmdk-footer">
+      <div class="cmdk-footer__keys">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 执行</span>
+        <span><kbd>ESC</kbd> 关闭</span>
+      </div>
+      <span class="cmdk-footer__brand">坤舆格物轩 · 命令台</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const overlay = document.getElementById('cmdk-overlay');
+    const backdrop = document.getElementById('cmdk-backdrop');
+    const input = document.getElementById('cmdk-input');
+    const resultsEl = document.getElementById('cmdk-results');
+    const closeBtn = document.getElementById('cmdk-close');
+    const dataNode = document.getElementById('kunyu-cmdk-essays');
+
+    if (!overlay || !input || !resultsEl) return;
+
+    let essays = [];
+    try {
+      essays = JSON.parse(dataNode?.textContent || '[]');
+    } catch {
+      essays = [];
+    }
+
+    const toggleTheme = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('kunyu-theme', next);
+      } catch {}
+    };
+
+    const COMMANDS = [
+      {
+        id: 'cmd-plum',
+        group: '指令与彩蛋',
+        keyword: 'plum',
+        title: '水墨生梅',
+        subtitle: '在宣纸上实时生长一枝水墨梅花与朱砂花蕾',
+        badge: '彩蛋',
+        accent: true,
+        search: 'plum 梅 墨梅 梅花 彩蛋 easter bloom flower',
+        run: () => {
+          window.dispatchEvent(new CustomEvent('kunyu:plum-grow'));
+        },
+      },
+      {
+        id: 'cmd-ink',
+        group: '指令与彩蛋',
+        keyword: 'ink',
+        title: '墨浪惊澜',
+        subtitle: '在当前页激起一组水墨波浪与朱砂涟漪',
+        badge: '彩蛋',
+        accent: true,
+        search: 'ink 墨 波浪 涟漪 水墨 wave ripple 彩蛋',
+        run: () => {
+          window.dispatchEvent(new CustomEvent('kunyu:ink-burst'));
+        },
+      },
+      {
+        id: 'cmd-theme',
+        group: '指令与彩蛋',
+        keyword: 'theme',
+        title: '切换宣纸 / 墨夜',
+        subtitle: '在宣纸亮色与墨夜暗色主题间切换',
+        badge: '外观',
+        accent: false,
+        search: 'theme dark light 宣纸 墨夜 主题 暗色 亮色 夜间',
+        run: () => {
+          toggleTheme();
+        },
+      },
+      {
+        id: 'cmd-random',
+        group: '指令与彩蛋',
+        keyword: 'random',
+        title: '随机漫步一篇随笔',
+        subtitle: '随缘展卷，跳转至站内任意一篇随笔',
+        badge: '漫步',
+        accent: false,
+        search: 'random 随机 漫步 手气 随笔 luck',
+        run: () => {
+          if (!essays.length) return;
+          const currentPath = window.location.pathname;
+          const pool = essays.filter((e) => e.url !== currentPath);
+          const list = pool.length ? pool : essays;
+          const pick = list[Math.floor(Math.random() * list.length)];
+          if (pick?.url) window.location.href = pick.url;
+        },
+      },
+      {
+        id: 'cmd-clear',
+        group: '指令与彩蛋',
+        keyword: 'clear',
+        title: '收起水墨梅枝',
+        subtitle: '清空当前画布上的水墨梅花枝桠',
+        badge: '画布',
+        accent: false,
+        search: 'clear 清空 收起 梅枝 clean reset',
+        run: () => {
+          window.dispatchEvent(new CustomEvent('kunyu:plum-clear'));
+        },
+      },
+    ];
+
+    const NAV_ITEMS = [
+      {
+        id: 'nav-home',
+        group: '站内直达',
+        keyword: 'home',
+        title: '首页',
+        subtitle: '回到坤舆格物轩卷首与书房一隅',
+        badge: '页面',
+        search: '首页 home index 坤舆格物轩',
+        url: '/',
+      },
+      {
+        id: 'nav-posts',
+        group: '站内直达',
+        keyword: 'posts',
+        title: '全部随笔',
+        subtitle: `浏览全部 ${essays.length} 篇技术随笔与标签归档`,
+        badge: '归档',
+        search: '全部随笔 随笔 posts archive 文章 列表',
+        url: '/posts/',
+      },
+      {
+        id: 'nav-toys',
+        group: '站内直达',
+        keyword: 'toys',
+        title: '顺手做的小玩意',
+        subtitle: 'Coop 桌面 Agent、会话时光机、监控与脚本',
+        badge: '器物',
+        search: '小玩意 toys 工具 github coop 插件',
+        url: '/#toys',
+      },
+      {
+        id: 'nav-about',
+        group: '站内直达',
+        keyword: 'about',
+        title: '关于小站',
+        subtitle: '了解「坤舆格物轩」的缘起与联络方式',
+        badge: '关于',
+        search: '关于 about 坤舆 格物 GeoSyntax 联系',
+        url: '/about/',
+      },
+    ];
+
+    let isOpen = false;
+    let activeIndex = 0;
+    let flatItems = [];
+    let lastFocused = null;
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const scoreMatch = (query, haystack, exactKey) => {
+      if (!query) return 1;
+      const q = query.trim().toLowerCase();
+      if (!q) return 1;
+      if (exactKey && exactKey.toLowerCase() === q) return 100;
+      if (exactKey && exactKey.toLowerCase().startsWith(q)) return 80;
+      const text = haystack.toLowerCase();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      let score = 0;
+      for (const tk of tokens) {
+        const idx = text.indexOf(tk);
+        if (idx === -1) return 0;
+        score += idx === 0 ? 30 : 12;
+      }
+      return score;
+    };
+
+    const buildResults = (rawQuery) => {
+      const q = rawQuery.trim();
+
+      const matchedCommands = COMMANDS.map((cmd) => ({
+        ...cmd,
+        kind: 'command',
+        score: scoreMatch(q, `${cmd.keyword} ${cmd.title} ${cmd.subtitle} ${cmd.search}`, cmd.keyword),
+      }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      const matchedEssays = essays
+        .map((post) => ({
+          id: `essay-${post.slug}`,
+          group: '随笔检索',
+          kind: 'essay',
+          title: post.title,
+          subtitle: post.summary,
+          date: post.date,
+          tag: post.tags[0] || '随笔',
+          url: post.url,
+          score: scoreMatch(
+            q,
+            `${post.title} ${post.summary} ${post.tags.join(' ')} ${post.date} ${post.slug}`,
+            ''
+          ),
+        }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      const matchedNav = NAV_ITEMS.map((nav) => ({
+        ...nav,
+        kind: 'nav',
+        score: scoreMatch(q, `${nav.keyword} ${nav.title} ${nav.subtitle} ${nav.search}`, nav.keyword),
+      }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      // Prioritize exact command hits when searching, otherwise show Commands -> Essays -> Navigation
+      const sections = [];
+      const hasStrongCmd = q && matchedCommands.some((c) => c.score >= 80);
+
+      if (hasStrongCmd) {
+        if (matchedCommands.length) sections.push({ label: '指令与彩蛋', items: matchedCommands });
+        if (matchedEssays.length) sections.push({ label: '随笔检索', items: matchedEssays });
+        if (matchedNav.length) sections.push({ label: '站内直达', items: matchedNav });
+      } else if (q) {
+        if (matchedEssays.length) sections.push({ label: '随笔检索', items: matchedEssays });
+        if (matchedCommands.length) sections.push({ label: '指令与彩蛋', items: matchedCommands });
+        if (matchedNav.length) sections.push({ label: '站内直达', items: matchedNav });
+      } else {
+        sections.push({ label: '指令与彩蛋', items: matchedCommands });
+        sections.push({ label: `随笔检索（${matchedEssays.length}）`, items: matchedEssays });
+        sections.push({ label: '站内直达', items: matchedNav });
+      }
+
+      flatItems = [];
+      if (!sections.length) {
+        resultsEl.innerHTML = `
+          <div class="cmdk-empty">
+            <p class="cmdk-empty__title">未找到与「${escapeHtml(q)}」匹配的随笔或指令</p>
+            <p class="cmdk-empty__hint">试试输入 <code>plum</code> 赏墨梅、<code>ink</code> 激波浪，或搜索 <code>SQLite</code> / <code>中转</code></p>
+          </div>
+        `;
+        activeIndex = 0;
+        return;
+      }
+
+      let html = '';
+      for (const sec of sections) {
+        html += `<div class="cmdk-group"><div class="cmdk-group__label">${escapeHtml(sec.label)}</div>`;
+        for (const item of sec.items) {
+          const idx = flatItems.length;
+          flatItems.push(item);
+
+          if (item.kind === 'essay') {
+            html += `
+              <button
+                type="button"
+                class="cmdk-item"
+                role="option"
+                data-cmdk-idx="${idx}"
+                aria-selected="false"
+              >
+                <span class="cmdk-item__icon cmdk-item__icon--essay" aria-hidden="true">文</span>
+                <span class="cmdk-item__main">
+                  <span class="cmdk-item__title">${escapeHtml(item.title)}</span>
+                  <span class="cmdk-item__sub">${escapeHtml(item.subtitle)}</span>
+                </span>
+                <span class="cmdk-item__meta">
+                  <span class="cmdk-item__date">${escapeHtml(item.date)}</span>
+                  <span class="cmdk-item__badge">${escapeHtml(item.tag)}</span>
+                </span>
+              </button>
+            `;
+          } else {
+            const iconChar =
+              item.keyword === 'plum'
+                ? '梅'
+                : item.keyword === 'ink'
+                ? '墨'
+                : item.keyword === 'theme'
+                ? '昼'
+                : item.keyword === 'random'
+                ? '游'
+                : item.keyword === 'clear'
+                ? '净'
+                : '轩';
+            html += `
+              <button
+                type="button"
+                class="cmdk-item ${item.accent ? 'cmdk-item--accent' : ''}"
+                role="option"
+                data-cmdk-idx="${idx}"
+                aria-selected="false"
+              >
+                <span class="cmdk-item__icon ${item.accent ? 'cmdk-item__icon--accent' : ''}" aria-hidden="true">${iconChar}</span>
+                <span class="cmdk-item__main">
+                  <span class="cmdk-item__title">${escapeHtml(item.title)}</span>
+                  <span class="cmdk-item__sub">${escapeHtml(item.subtitle)}</span>
+                </span>
+                <span class="cmdk-item__meta">
+                  ${item.kind === 'command' ? `<kbd class="cmdk-item__cmd">${escapeHtml(item.keyword)}</kbd>` : ''}
+                  <span class="cmdk-item__badge ${item.accent ? 'cmdk-item__badge--accent' : ''}">${escapeHtml(item.badge)}</span>
+                </span>
+              </button>
+            `;
+          }
+        }
+        html += '</div>';
+      }
+
+      resultsEl.innerHTML = html;
+      activeIndex = 0;
+      syncActive();
+
+      resultsEl.querySelectorAll('[data-cmdk-idx]').forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+          const idx = Number(btn.getAttribute('data-cmdk-idx'));
+          if (!Number.isNaN(idx)) {
+            activeIndex = idx;
+            syncActive(false);
+          }
+        });
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-cmdk-idx'));
+          if (!Number.isNaN(idx)) executeItem(idx);
+        });
+      });
+    };
+
+    const syncActive = (scroll = true) => {
+      const nodes = resultsEl.querySelectorAll('[data-cmdk-idx]');
+      nodes.forEach((node) => {
+        const idx = Number(node.getAttribute('data-cmdk-idx'));
+        const isCurrent = idx === activeIndex;
+        node.classList.toggle('is-active', isCurrent);
+        node.setAttribute('aria-selected', String(isCurrent));
+        if (isCurrent && scroll) {
+          node.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const closePalette = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('hidden', '');
+      document.documentElement.style.overflow = '';
+      if (lastFocused instanceof HTMLElement) {
+        lastFocused.focus({ preventScroll: true });
+      }
+    };
+
+    const openPalette = () => {
+      if (isOpen) return;
+      lastFocused = document.activeElement;
+      isOpen = true;
+      overlay.removeAttribute('hidden');
+      // Trigger smooth entrance on next frame
+      requestAnimationFrame(() => {
+        overlay.classList.add('is-open');
+      });
+      document.documentElement.style.overflow = 'hidden';
+      input.value = '';
+      buildResults('');
+      requestAnimationFrame(() => {
+        input.focus();
+      });
+    };
+
+    const executeItem = (idx) => {
+      const item = flatItems[idx];
+      if (!item) return;
+      closePalette();
+      if (typeof item.run === 'function') {
+        item.run();
+      } else if (item.url) {
+        window.location.href = item.url;
+      }
+    };
+
+    input.addEventListener('input', () => {
+      buildResults(input.value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!flatItems.length) return;
+        activeIndex = (activeIndex + 1) % flatItems.length;
+        syncActive(true);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!flatItems.length) return;
+        activeIndex = (activeIndex - 1 + flatItems.length) % flatItems.length;
+        syncActive(true);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (flatItems.length) executeItem(activeIndex);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      }
+    });
+
+    backdrop?.addEventListener('click', closePalette);
+    closeBtn?.addEventListener('click', closePalette);
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+      } else if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        closePalette();
+      }
+    });
+
+    window.addEventListener('kunyu:open-cmdk', openPalette);
+    window.addEventListener('kunyu:close-cmdk', closePalette);
+  })();
+</script>
+
+<style>
+  .cmdk-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 11vh 16px 24px;
+  }
+
+  .cmdk-overlay[hidden] {
+    display: none;
+  }
+
+  .cmdk-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 22, 19, 0.22);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+
+  :global(html[data-theme='dark']) .cmdk-backdrop {
+    background: rgba(8, 7, 6, 0.50);
+  }
+
+  .cmdk-overlay.is-open .cmdk-backdrop {
+    opacity: 1;
+  }
+
+  .cmdk-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 604px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(251, 249, 244, 0.82);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid rgba(31, 30, 28, 0.12);
+    box-shadow:
+      0 26px 70px rgba(24, 22, 19, 0.18),
+      0 4px 16px rgba(24, 22, 19, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(31, 30, 28, 0.05);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.975);
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(html[data-theme='dark']) .cmdk-dialog {
+    background: rgba(27, 25, 22, 0.84);
+    border: 1px solid rgba(233, 228, 216, 0.16);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.62),
+      0 6px 18px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  .cmdk-overlay.is-open .cmdk-dialog {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .cmdk-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .cmdk-search-icon {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .cmdk-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 1.5;
+    outline: none;
+  }
+
+  .cmdk-input::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .cmdk-esc {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .cmdk-esc:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .cmdk-body {
+    max-height: min(56vh, 420px);
+    overflow-y: auto;
+    padding: 8px 10px 10px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .cmdk-body::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .cmdk-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .cmdk-body::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+  }
+
+  .cmdk-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-hairline);
+    background: rgba(31, 30, 28, 0.025);
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+
+  :global(html[data-theme='dark']) .cmdk-footer {
+    background: rgba(233, 228, 216, 0.025);
+  }
+
+  .cmdk-footer__keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cmdk-footer__keys span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cmdk-footer__keys kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+  }
+
+  .cmdk-footer__brand {
+    font-family: var(--font-serif);
+    letter-spacing: 0.06em;
+  }
+
+  /* Dynamically rendered result rows (scoped under .cmdk-overlay) */
+  .cmdk-overlay :global(.cmdk-group + .cmdk-group) {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .cmdk-overlay :global(.cmdk-group__label) {
+    padding: 4px 10px 6px;
+    font-family: var(--font-serif);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .cmdk-overlay :global(.cmdk-item) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink-primary);
+    text-align: left;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .cmdk-overlay :global(.cmdk-item.is-active) {
+    background: var(--glass-bg-active);
+    border-color: var(--border-hairline);
+    box-shadow: inset 2.5px 0 0 var(--vermilion);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__icon) {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__icon--accent) {
+    color: var(--vermilion);
+    background: var(--vermilion-soft);
+    border-color: var(--vermilion-border);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__main) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cmdk-overlay :global(.cmdk-item__title) {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmdk-overlay :global(.cmdk-item.is-active .cmdk-item__title) {
+    color: var(--vermilion);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__sub) {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmdk-overlay :global(.cmdk-item__meta) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .cmdk-overlay :global(.cmdk-item__date) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__cmd) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__badge) {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+  }
+
+  .cmdk-overlay :global(.cmdk-item__badge--accent) {
+    background: var(--vermilion-soft);
+    color: var(--vermilion);
+  }
+
+  .cmdk-overlay :global(.cmdk-empty) {
+    padding: 36px 20px;
+    text-align: center;
+  }
+
+  .cmdk-overlay :global(.cmdk-empty__title) {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    color: var(--ink-primary);
+  }
+
+  .cmdk-overlay :global(.cmdk-empty__hint) {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .cmdk-overlay :global(.cmdk-empty__hint code) {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--vermilion);
+  }
+
+  @media (max-width: 640px) {
+    .cmdk-overlay {
+      padding-top: 7vh;
+    }
+
+    .cmdk-overlay :global(.cmdk-item__date) {
+      display: none;
+    }
+
+    .cmdk-footer__brand {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cmdk-backdrop,
+    .cmdk-dialog {
+      transition: none;
+    }
+  }
+</style>

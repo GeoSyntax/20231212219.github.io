@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import InkCover from '../../components/InkCover.astro';
 import SealStamp from '../../components/SealStamp.astro';
 import {
   getPublishedPosts,
@@ -50,21 +51,27 @@ const tags = getAllTags(posts);
             <article class="archive-item" data-tags={post.data.tags.join('|')}>
               <a href={`/posts/${post.id}/`} class="paper-card archive-card">
                 <span class="paper-card__corners" aria-hidden="true"></span>
-                <div class="archive-card__meta">
-                  <time datetime={post.data.date.toISOString()}>
-                    {formatChineseDate(post.data.date)}
-                  </time>
-                  <span class="meta-dot" aria-hidden="true">·</span>
-                  <span>约 {minutes} 分钟阅读</span>
+                <div class="archive-card__content">
+                  <div class="archive-card__meta">
+                    <time datetime={post.data.date.toISOString()}>
+                      {formatChineseDate(post.data.date)}
+                    </time>
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    <span>约 {minutes} 分钟阅读</span>
+                  </div>
+
+                  <h2 class="archive-card__title">{post.data.title}</h2>
+                  <p class="archive-card__summary">{post.data.summary}</p>
+
+                  <div class="archive-card__tags">
+                    {post.data.tags.map((t) => (
+                      <span class="ink-tag">{t}</span>
+                    ))}
+                  </div>
                 </div>
 
-                <h2 class="archive-card__title">{post.data.title}</h2>
-                <p class="archive-card__summary">{post.data.summary}</p>
-
-                <div class="archive-card__tags">
-                  {post.data.tags.map((t) => (
-                    <span class="ink-tag">{t}</span>
-                  ))}
+                <div class="archive-card__thumb">
+                  <InkCover slug={post.id} cover={post.data.cover} variant="thumb" />
                 </div>
               </a>
             </article>
@@ -209,6 +216,22 @@ const tags = getAllTags(posts);
     gap: 20px;
   }
 
+  .archive-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 204px;
+    gap: 22px;
+    align-items: center;
+  }
+
+  .archive-card__content {
+    min-width: 0;
+  }
+
+  .archive-card__thumb {
+    width: 100%;
+    height: 126px;
+  }
+
   .archive-card__meta {
     display: flex;
     align-items: center;
@@ -250,5 +273,17 @@ const tags = getAllTags(posts);
     margin-top: 48px;
     text-align: center;
     color: var(--ink-muted);
+  }
+
+  @media (max-width: 680px) {
+    .archive-card {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .archive-card__thumb {
+      order: -1;
+      height: auto;
+    }
   }
 </style>

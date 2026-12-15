@@ -1,0 +1,547 @@
+---
+// Generative Oriental Sumi-Ink Plum Blossom Canvas (水墨生梅)
+// Dormant on normal page load; awakened via Cmd+K (`plum`) or Bento hint.
+// Sits cleanly at z-index: 0 beneath main content so typography stays crisp.
+---
+
+<canvas class="ink-plum-canvas" id="ink-plum-canvas" aria-hidden="true"></canvas>
+
+<div class="plum-pill" id="plum-pill" role="region" aria-label="水墨梅枝控制" hidden>
+  <span class="plum-pill__dot" aria-hidden="true"></span>
+  <span class="plum-pill__label">梅枝已生</span>
+  <span class="plum-pill__sep" aria-hidden="true">·</span>
+  <button type="button" class="plum-pill__btn" id="plum-regrow">重绘</button>
+  <span class="plum-pill__sep" aria-hidden="true">/</span>
+  <button type="button" class="plum-pill__btn" id="plum-clear">收起</button>
+</div>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('ink-plum-canvas');
+    const pill = document.getElementById('plum-pill');
+    const regrowBtn = document.getElementById('plum-regrow');
+    const clearBtn = document.getElementById('plum-clear');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+    let lastFrameTime = 0;
+    let active = false;
+
+    // Geometry buffers retained so theme switches & resize re-render seamlessly
+    let drawnSegments = [];
+    let drawnBlossoms = [];
+    let drawnMoss = [];
+    let pendingTasks = [];
+    let segmentCount = 0;
+
+    const PALETTES = {
+      light: {
+        ink: [34, 32, 29],
+        wash: [76, 72, 64],
+        vermilion: [197, 61, 47],
+        petalSoft: [212, 84, 70],
+        stamen: [246, 236, 214],
+        trunkAlpha: 0.42,
+        twigAlpha: 0.24,
+        washAlpha: 0.065,
+        blossomAlpha: 0.72,
+      },
+      dark: {
+        ink: [233, 228, 216],
+        wash: [184, 177, 163],
+        vermilion: [222, 92, 77],
+        petalSoft: [235, 118, 102],
+        stamen: [250, 240, 216],
+        trunkAlpha: 0.34,
+        twigAlpha: 0.19,
+        washAlpha: 0.055,
+        blossomAlpha: 0.76,
+      },
+    };
+
+    const getPalette = () =>
+      document.documentElement.getAttribute('data-theme') === 'dark'
+        ? PALETTES.dark
+        : PALETTES.light;
+
+    let palette = getPalette();
+
+    const rgba = (rgb, a) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a.toFixed(4)})`;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (active) redrawAll();
+    };
+
+    resize();
+
+    const drawSegment = (seg) => {
+      const t = Math.min(1, seg.depth / seg.maxDepth);
+      const alpha = palette.trunkAlpha * (1 - t * 0.48) + palette.twigAlpha * (t * 0.48);
+
+      // Soft ink-wash halo on thicker boughs
+      if (seg.width > 1.45) {
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2);
+        ctx.strokeStyle = rgba(palette.wash, palette.washAlpha * (1 - t * 0.4));
+        ctx.lineWidth = seg.width * 2.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Main calligraphic brush stroke
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2);
+      ctx.strokeStyle = rgba(palette.ink, alpha);
+      ctx.lineWidth = seg.width;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+
+    const drawMoss = (dot) => {
+      ctx.beginPath();
+      ctx.ellipse(dot.x, dot.y, dot.rx, dot.ry, dot.rot, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(palette.ink, palette.trunkAlpha * 0.65);
+      ctx.fill();
+    };
+
+    const drawBlossom = (b) => {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+
+      if (b.isBud) {
+        // Unopened vermilion plum bud (朱砂花苞)
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.r * 0.82, b.r * 0.62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(palette.vermilion, palette.blossomAlpha * b.alphaScale);
+        ctx.fill();
+      } else {
+        // Soft radial wash aura
+        const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, b.r * 2.2);
+        aura.addColorStop(0, rgba(palette.petalSoft, 0.14 * b.alphaScale));
+        aura.addColorStop(1, rgba(palette.petalSoft, 0));
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Five delicate ink-wash plum petals
+        const petals = 5;
+        for (let i = 0; i < petals; i++) {
+          const ang = (i / petals) * Math.PI * 2;
+          const px = Math.cos(ang) * (b.r * 0.56);
+          const py = Math.sin(ang) * (b.r * 0.56);
+          ctx.beginPath();
+          ctx.ellipse(px, py, b.r * 0.56, b.r * 0.44, ang, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(
+            i % 2 === 0 ? palette.vermilion : palette.petalSoft,
+            palette.blossomAlpha * 0.84 * b.alphaScale
+          );
+          ctx.fill();
+        }
+
+        // Tiny bright heart stamen
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(0.9, b.r * 0.2), 0, Math.PI * 2);
+        ctx.fillStyle = rgba(palette.stamen, 0.85);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    const redrawAll = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < drawnSegments.length; i++) drawSegment(drawnSegments[i]);
+      for (let i = 0; i < drawnMoss.length; i++) drawMoss(drawnMoss[i]);
+      for (let i = 0; i < drawnBlossoms.length; i++) drawBlossom(drawnBlossoms[i]);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const clearPlum = () => {
+      stopLoop();
+      active = false;
+      drawnSegments = [];
+      drawnBlossoms = [];
+      drawnMoss = [];
+      pendingTasks = [];
+      segmentCount = 0;
+      ctx.clearRect(0, 0, width, height);
+      if (pill) pill.setAttribute('hidden', '');
+    };
+
+    const MAX_SEGMENTS = 380;
+
+    const pushBranch = (x, y, angle, length, depth, maxDepth, strokeWidth) => {
+      pendingTasks.push(() => {
+        if (segmentCount >= MAX_SEGMENTS) return;
+        segmentCount += 1;
+
+        const drift = (Math.random() - 0.5) * 0.18;
+        const nextAngle = angle + drift;
+        const x2 = x + Math.cos(nextAngle) * length;
+        const y2 = y + Math.sin(nextAngle) * length;
+
+        // Subtle organic curvature control point
+        const midX = (x + x2) * 0.5;
+        const midY = (y + y2) * 0.5;
+        const perp = nextAngle + Math.PI * 0.5;
+        const bend = (Math.random() - 0.5) * length * 0.24;
+        const cx = midX + Math.cos(perp) * bend;
+        const cy = midY + Math.sin(perp) * bend;
+
+        const seg = {
+          x1: x,
+          y1: y,
+          cx,
+          cy,
+          x2,
+          y2,
+          depth,
+          maxDepth,
+          width: Math.max(0.55, strokeWidth),
+        };
+        drawnSegments.push(seg);
+        drawSegment(seg);
+
+        // Occasional traditional ink moss dot (苔点) on sturdy limbs
+        if (depth >= 1 && depth <= 5 && Math.random() < 0.22) {
+          const moss = {
+            x: midX + (Math.random() - 0.5) * 4,
+            y: midY + (Math.random() - 0.5) * 4,
+            rx: 1.3 + Math.random() * 1.1,
+            ry: 0.9 + Math.random() * 0.7,
+            rot: Math.random() * Math.PI,
+          };
+          drawnMoss.push(moss);
+          drawMoss(moss);
+        }
+
+        // Stop growing if drifted too far out of viewport
+        const outMargin = 48;
+        if (
+          x2 < -outMargin ||
+          x2 > width + outMargin ||
+          y2 < -outMargin ||
+          y2 > height + outMargin
+        ) {
+          return;
+        }
+
+        const isNearTip = depth >= maxDepth - 2;
+        if (depth >= maxDepth) {
+          // Terminal plum blossom or crimson bud
+          if (Math.random() < 0.88) {
+            const blossom = {
+              x: x2 + (Math.random() - 0.5) * 3,
+              y: y2 + (Math.random() - 0.5) * 3,
+              r: 3.1 + Math.random() * 2.4,
+              rot: Math.random() * Math.PI * 2,
+              isBud: Math.random() < 0.34,
+              alphaScale: 0.78 + Math.random() * 0.22,
+            };
+            drawnBlossoms.push(blossom);
+            drawBlossom(blossom);
+          }
+          return;
+        }
+
+        // Sporadic side blossom along slender twigs
+        if (depth >= 4 && Math.random() < (isNearTip ? 0.34 : 0.14)) {
+          const offsetAng = nextAngle + (Math.random() < 0.5 ? 1 : -1) * (Math.PI * 0.45);
+          const dist = 3 + Math.random() * 4;
+          const blossom = {
+            x: x2 + Math.cos(offsetAng) * dist,
+            y: y2 + Math.sin(offsetAng) * dist,
+            r: 2.6 + Math.random() * 2.2,
+            rot: Math.random() * Math.PI * 2,
+            isBud: Math.random() < 0.45,
+            alphaScale: 0.72 + Math.random() * 0.28,
+          };
+          drawnBlossoms.push(blossom);
+          drawBlossom(blossom);
+        }
+
+        // Recursive continuation + organic bifurcation
+        const nextLen = length * (0.82 + Math.random() * 0.14);
+        const nextWidth = strokeWidth * (0.76 + Math.random() * 0.08);
+        const minBranchDepth = 3;
+
+        const leftProb = depth < minBranchDepth ? 0.84 : 0.52;
+        const rightProb = depth < minBranchDepth ? 0.72 : 0.46;
+
+        let spawned = 0;
+        if (Math.random() < leftProb) {
+          pushBranch(
+            x2,
+            y2,
+            nextAngle - (0.22 + Math.random() * 0.32),
+            nextLen * (0.9 + Math.random() * 0.14),
+            depth + 1,
+            maxDepth,
+            nextWidth
+          );
+          spawned += 1;
+        }
+        if (Math.random() < rightProb) {
+          pushBranch(
+            x2,
+            y2,
+            nextAngle + (0.2 + Math.random() * 0.32),
+            nextLen * (0.88 + Math.random() * 0.14),
+            depth + 1,
+            maxDepth,
+            nextWidth
+          );
+          spawned += 1;
+        }
+
+        // Ensure early trunks always keep extending gracefully
+        if (spawned === 0 && depth < maxDepth - 2) {
+          pushBranch(
+            x2,
+            y2,
+            nextAngle + (Math.random() - 0.5) * 0.28,
+            nextLen,
+            depth + 1,
+            maxDepth,
+            nextWidth
+          );
+        } else if (spawned === 0 && Math.random() < 0.85) {
+          const blossom = {
+            x: x2,
+            y: y2,
+            r: 3 + Math.random() * 2,
+            rot: Math.random() * Math.PI * 2,
+            isBud: Math.random() < 0.4,
+            alphaScale: 0.82,
+          };
+          drawnBlossoms.push(blossom);
+          drawBlossom(blossom);
+        }
+      });
+    };
+
+    const stepFrame = (now) => {
+      // Unhurried calligraphic pace (~32ms cadence, 4-5 segments per step)
+      if (now - lastFrameTime >= 30) {
+        lastFrameTime = now;
+        const batch = pendingTasks.splice(0, 5);
+        for (let i = 0; i < batch.length; i++) {
+          batch[i]();
+        }
+      }
+
+      if (pendingTasks.length > 0 && segmentCount < MAX_SEGMENTS) {
+        rafId = requestAnimationFrame(stepFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const growPlum = () => {
+      stopLoop();
+      palette = getPalette();
+      active = true;
+      drawnSegments = [];
+      drawnBlossoms = [];
+      drawnMoss = [];
+      pendingTasks = [];
+      segmentCount = 0;
+      ctx.clearRect(0, 0, width, height);
+
+      const isNarrow = width < 720;
+      const baseLen = isNarrow ? 26 : 36;
+      const maxDepth = isNarrow ? 8 : 9;
+
+      // Spawn 3 balanced boughs emerging gracefully from viewport corners/edges
+      // 1. Top-left overhanging bough sweeping inward-down
+      pushBranch(
+        -8,
+        height * (0.08 + Math.random() * 0.12),
+        0.34 + Math.random() * 0.22,
+        baseLen * (1.05 + Math.random() * 0.15),
+        0,
+        maxDepth,
+        isNarrow ? 2.8 : 3.6
+      );
+
+      // 2. Bottom-right rising bough curving upward-left
+      pushBranch(
+        width + 8,
+        height * (0.72 + Math.random() * 0.16),
+        Math.PI + 0.32 + Math.random() * 0.24,
+        baseLen * (1.0 + Math.random() * 0.18),
+        0,
+        maxDepth,
+        isNarrow ? 2.8 : 3.5
+      );
+
+      // 3. Delicate upper-right accent sprig on desktop
+      if (!isNarrow) {
+        pushBranch(
+          width * (0.82 + Math.random() * 0.12),
+          -8,
+          Math.PI * 0.62 + Math.random() * 0.2,
+          baseLen * 0.85,
+          1,
+          maxDepth - 1,
+          2.6
+        );
+      }
+
+      if (pill) pill.removeAttribute('hidden');
+
+      if (reducedMotion) {
+        // Draw complete graceful static plum immediately with zero animation
+        let safety = 0;
+        while (pendingTasks.length > 0 && segmentCount < MAX_SEGMENTS && safety < 500) {
+          const fn = pendingTasks.shift();
+          if (fn) fn();
+          safety += 1;
+        }
+        pendingTasks = [];
+      } else {
+        lastFrameTime = 0;
+        rafId = requestAnimationFrame(stepFrame);
+      }
+    };
+
+    window.addEventListener('kunyu:plum-grow', growPlum);
+    window.addEventListener('kunyu:plum-clear', clearPlum);
+    window.addEventListener('resize', resize, { passive: true });
+
+    regrowBtn?.addEventListener('click', growPlum);
+    clearBtn?.addEventListener('click', clearPlum);
+
+    const themeObserver = new MutationObserver(() => {
+      palette = getPalette();
+      if (active) redrawAll();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', (e) => {
+        reducedMotion = e.matches;
+      });
+    }
+  })();
+</script>
+
+<style>
+  .ink-plum-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+  }
+
+  .plum-pill {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    animation: plumPillIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .plum-pill[hidden] {
+    display: none;
+  }
+
+  .plum-pill__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--vermilion);
+    box-shadow: 0 0 0 3px var(--vermilion-soft);
+  }
+
+  .plum-pill__label {
+    font-family: var(--font-serif);
+    color: var(--ink-primary);
+    letter-spacing: 0.04em;
+  }
+
+  .plum-pill__sep {
+    color: var(--ink-faint);
+  }
+
+  .plum-pill__btn {
+    border: 0;
+    padding: 2px 4px;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .plum-pill__btn:hover {
+    color: var(--vermilion);
+    background: var(--vermilion-soft);
+  }
+
+  @keyframes plumPillIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .plum-pill {
+      right: 14px;
+      bottom: 14px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import InkCover from '../../components/InkCover.astro';
 import SealStamp from '../../components/SealStamp.astro';
 import {
   getPublishedPosts,
@@ -61,6 +62,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
             </a>
           ))}
         </div>
+
+        <InkCover slug={post.id} cover={post.data.cover} variant="banner" />
       </header>
 
       <hr class="ink-divider article-rule" />

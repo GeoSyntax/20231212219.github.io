@@ -41,6 +41,21 @@ const navItems = [
 
       <button
         type="button"
+        class="cmdk-trigger"
+        id="cmdk-trigger"
+        aria-label="打开命令面板与站内搜索"
+        title="搜索随笔或输入指令 (⌘K / Ctrl+K)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5" />
+          <line x1="20" y1="20" x2="16.4" y2="16.4" />
+        </svg>
+        <span class="cmdk-trigger__label">搜索</span>
+        <kbd class="cmdk-trigger__kbd">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
         class="theme-toggle"
         id="theme-toggle"
         aria-label="切换宣纸与墨夜主题"
@@ -60,6 +75,18 @@ const navItems = [
 
     <!-- Mobile compact glass controls -->
     <div class="mobile-controls">
+      <button
+        type="button"
+        class="mobile-glass-btn"
+        id="cmdk-trigger-mobile"
+        aria-label="打开命令面板与站内搜索"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5" />
+          <line x1="20" y1="20" x2="16.4" y2="16.4" />
+        </svg>
+      </button>
+
       <button
         type="button"
         class="theme-toggle mobile-glass-btn"
@@ -124,6 +151,10 @@ const navItems = [
 
     document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
     document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
+
+    const openCmdk = () => window.dispatchEvent(new CustomEvent('kunyu:open-cmdk'));
+    document.getElementById('cmdk-trigger')?.addEventListener('click', openCmdk);
+    document.getElementById('cmdk-trigger-mobile')?.addEventListener('click', openCmdk);
 
     const menuBtn = document.getElementById('mobile-menu-toggle');
     const drawer = document.getElementById('mobile-drawer');
@@ -326,6 +357,41 @@ const navItems = [
     height: 16px;
     margin: 0 5px;
     background: var(--border-hairline);
+  }
+
+  .cmdk-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 11px;
+    margin-right: 2px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .cmdk-trigger:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    background: var(--glass-bg-active);
+  }
+
+  .cmdk-trigger__kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
   }
 
   .theme-toggle {

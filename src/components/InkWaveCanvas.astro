@@ -527,9 +527,77 @@
       }
     };
 
+    // Choreographed Oriental ink wave & vermilion ripple burst (Cmd+K -> `ink`)
+    const triggerInkBurst = () => {
+      if (reducedMotion) return;
+      palette = getPalette();
+
+      // 1. Two sweeping calligraphic ink-wave ribbons across the viewport
+      const ribbonSpecs = [
+        { yBase: height * 0.34, amp: 44, phase: 0.3, dir: 1 },
+        { yBase: height * 0.66, amp: 38, phase: 2.1, dir: -1 },
+      ];
+
+      ribbonSpecs.forEach((spec, idx) => {
+        const pts = [];
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const frac = i / (count - 1);
+          const x = spec.dir > 0
+            ? width * (0.1 + frac * 0.8)
+            : width * (0.9 - frac * 0.8);
+          const y = spec.yBase + Math.sin(frac * Math.PI * 2.2 + spec.phase) * spec.amp;
+          const prevFrac = Math.max(0, (i - 1) / (count - 1));
+          const px = spec.dir > 0
+            ? width * (0.1 + prevFrac * 0.8)
+            : width * (0.9 - prevFrac * 0.8);
+          const py = spec.yBase + Math.sin(prevFrac * Math.PI * 2.2 + spec.phase) * spec.amp;
+          const dx = x - px || spec.dir;
+          const dy = y - py;
+          const len = Math.hypot(dx, dy) || 1;
+          pts.push({
+            x,
+            y,
+            nx: -dy / len,
+            ny: dx / len,
+            age: idx * 0.08,
+            life: 1.95,
+            width: 4.8 - Math.abs(frac - 0.5) * 2.2,
+            wavePhase: frac * 4.5 + spec.phase,
+          });
+        }
+        strokes.push(pts);
+        if (strokes.length > 10) strokes.shift();
+      });
+
+      // 2. Staggered cascade of concentric ink & vermilion ripples
+      const spots = [
+        [0.5, 0.48, 0],
+        [0.28, 0.34, 110],
+        [0.72, 0.38, 210],
+        [0.36, 0.68, 320],
+        [0.66, 0.64, 430],
+        [0.5, 0.26, 560],
+      ];
+
+      spots.forEach(([rx, ry, delay]) => {
+        window.setTimeout(() => {
+          if (document.hidden || reducedMotion) return;
+          const cx = width * rx + (Math.random() - 0.5) * 32;
+          const cy = height * ry + (Math.random() - 0.5) * 28;
+          spawnRipple(cx, cy, true);
+          spawnBloom(cx, cy, 24 + Math.random() * 12);
+          ensureLoop();
+        }, delay);
+      });
+
+      ensureLoop();
+    };
+
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('kunyu:ink-burst', triggerInkBurst);
     document.addEventListener('mouseleave', onMouseLeave, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
