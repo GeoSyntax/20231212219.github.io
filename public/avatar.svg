@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="坤舆格物轩水墨团扇头像">
+  <defs>
+    <clipPath id="fan-clip">
+      <circle cx="120" cy="120" r="115" />
+    </clipPath>
+
+    <radialGradient id="xuan-sky" cx="38%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#fbf8f1" />
+      <stop offset="55%" stop-color="#f2ece0" />
+      <stop offset="100%" stop-color="#e4dccb" />
+    </radialGradient>
+
+    <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffef9" stop-opacity="0.95" />
+      <stop offset="58%" stop-color="#fbf7ec" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#f2ece0" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="mtn-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c776d" stop-opacity="0.48" />
+      <stop offset="72%" stop-color="#9e978b" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#efe9dc" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="mtn-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c4842" stop-opacity="0.62" />
+      <stop offset="68%" stop-color="#6e685f" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ebe4d5" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="mtn-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a2824" stop-opacity="0.78" />
+      <stop offset="60%" stop-color="#3c3934" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#2a2824" stop-opacity="0.18" />
+    </linearGradient>
+
+    <linearGradient id="mist-band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5efe3" stop-opacity="0.78" />
+      <stop offset="50%" stop-color="#f8f4ea" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#efe8da" stop-opacity="0.45" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer subtle frame shadow -->
+  <circle cx="120" cy="120" r="117" fill="#ebe4d5" />
+
+  <g clip-path="url(#fan-clip)">
+    <!-- Rice-paper sky -->
+    <rect width="240" height="240" fill="url(#xuan-sky)" />
+
+    <!-- Subtle warm paper halo & pale moon -->
+    <circle cx="74" cy="66" r="46" fill="url(#moon-glow)" />
+    <circle cx="74" cy="66" r="15" fill="#fffdf7" opacity="0.88" />
+
+    <!-- Distant misty mountain range -->
+    <path
+      d="M -10 156 Q 28 118 68 134 T 136 122 Q 168 110 198 132 T 252 128 L 252 240 L -10 240 Z"
+      fill="url(#mtn-far)"
+    />
+
+    <!-- Midground layered peak -->
+    <path
+      d="M -10 176 Q 34 148 76 164 Q 112 134 150 152 Q 184 166 214 146 L 252 162 L 252 240 L -10 240 Z"
+      fill="url(#mtn-mid)"
+    />
+
+    <!-- Soft drifting valley mist -->
+    <path
+      d="M -10 184 Q 56 172 118 182 T 250 178 L 250 206 Q 170 212 96 202 T -10 208 Z"
+      fill="url(#mist-band)"
+      opacity="0.78"
+    />
+
+    <!-- Foreground ink slope (lower right anchor) -->
+    <path
+      d="M 108 242 Q 146 202 188 194 Q 218 188 250 200 L 250 245 Z"
+      fill="url(#mtn-near)"
+    />
+
+    <!-- Delicate water ripple strokes in lower-left mist -->
+    <g stroke="#5a554d" stroke-linecap="round" opacity="0.28">
+      <line x1="28" y1="205" x2="78" y2="205" stroke-width="1.1" />
+      <line x1="42" y1="212" x2="96" y2="212" stroke-width="0.9" />
+      <line x1="56" y1="219" x2="88" y2="219" stroke-width="0.8" />
+    </g>
+
+    <!-- Soft background bamboo shadow -->
+    <g stroke="#4f4b44" fill="#4f4b44" opacity="0.24">
+      <path d="M 192 238 Q 186 170 172 102 Q 165 68 154 34" fill="none" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M 173 108 C 160 100 144 96 130 98 C 145 103 160 107 173 108 Z" />
+      <path d="M 172 106 C 162 93 150 83 138 78 C 149 88 161 98 172 106 Z" />
+      <path d="M 164 70 C 176 62 190 58 204 60 C 190 66 177 70 164 70 Z" />
+    </g>
+
+    <!-- Foreground expressive ink bamboo stalk -->
+    <g fill="#23211e" stroke="#23211e">
+      <!-- Segmented curved culm -->
+      <path d="M 178 244 Q 173 200 167 166" fill="none" stroke-width="4.2" stroke-linecap="round" />
+      <path d="M 167 164 Q 160 128 150 96" fill="none" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M 150 94 Q 140 64 128 36" fill="none" stroke-width="2.7" stroke-linecap="round" />
+      <path d="M 128 34 Q 120 18 112 4" fill="none" stroke-width="2.0" stroke-linecap="round" />
+
+      <!-- Culm nodes -->
+      <line x1="163" y1="165" x2="171" y2="164" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="146.5" y1="95" x2="153.5" y2="93.5" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="125" y1="35" x2="131" y2="33.5" stroke-width="1.3" stroke-linecap="round" />
+
+      <!-- Fine side twigs -->
+      <path d="M 150 94 Q 134 86 118 82" fill="none" stroke-width="1.2" opacity="0.85" />
+      <path d="M 166 164 Q 148 152 132 146" fill="none" stroke-width="1.2" opacity="0.8" />
+      <path d="M 140 64 Q 156 54 174 48" fill="none" stroke-width="1.1" opacity="0.8" />
+
+      <!-- Bamboo leaf cluster 1 (upper left branch) -->
+      <path d="M 122 83 C 106 78 88 78 72 85 C 88 85 106 86 122 83 Z" opacity="0.92" />
+      <path d="M 126 84 C 110 86 94 94 80 105 C 97 98 112 91 126 84 Z" opacity="0.86" />
+      <path d="M 129 82 C 118 70 104 61 90 56 C 103 65 116 74 129 82 Z" opacity="0.72" />
+
+      <!-- Bamboo leaf cluster 2 (upper right branch) -->
+      <path d="M 168 50 C 184 42 200 40 216 44 C 200 48 184 51 168 50 Z" opacity="0.88" />
+      <path d="M 166 51 C 180 54 194 61 206 72 C 192 64 179 57 166 51 Z" opacity="0.78" />
+      <path d="M 154 57 C 165 44 178 33 190 25 C 178 36 166 47 154 57 Z" opacity="0.65" />
+
+      <!-- Bamboo leaf cluster 3 (lower left branch) -->
+      <path d="M 136 147 C 118 142 100 144 86 151 C 102 150 119 150 136 147 Z" opacity="0.82" />
+      <path d="M 140 148 C 125 153 111 162 98 174 C 114 166 127 157 140 148 Z" opacity="0.74" />
+    </g>
+
+    <!-- Vermilion seal stamp [坤] -->
+    <g transform="translate(36, 160)">
+      <rect x="0" y="0" width="20" height="20" rx="2.2" fill="#c53d2f" opacity="0.92" />
+      <rect x="1.8" y="1.8" width="16.4" height="16.4" rx="1.2" fill="none" stroke="#fbf8f1" stroke-width="0.7" opacity="0.55" />
+      <text
+        x="10"
+        y="14.2"
+        text-anchor="middle"
+        font-family="'Noto Serif SC', 'Songti SC', 'STSong', serif"
+        font-size="11.5"
+        font-weight="600"
+        fill="#fbf8f1"
+      >坤</text>
+    </g>
+  </g>
+
+  <!-- Crisp circular hairline border -->
+  <circle cx="120" cy="120" r="115" fill="none" stroke="#1f1e1c" stroke-opacity="0.16" stroke-width="1.2" />
+</svg>

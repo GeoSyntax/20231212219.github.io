@@ -1,0 +1,597 @@
+/* ==========================================================================
+   坤舆格物轩 · 东方水墨 × 宣纸 / 墨夜 Design System
+   ========================================================================== */
+
+:root {
+  /* Light Theme — 宣纸 (Xuan Rice Paper) */
+  --bg-paper: #f6f3ec;
+  --bg-paper-deep: #efeae0;
+  --bg-card: #fbf9f4;
+  --bg-card-hover: #fffdf9;
+  --bg-subtle: rgba(31, 30, 28, 0.045);
+  --bg-code: #f1ede4;
+  --bg-code-inline: rgba(31, 30, 28, 0.065);
+
+  --ink-primary: #1f1e1c;
+  --ink-secondary: #43403a;
+  --ink-muted: #6b655c;
+  --ink-faint: #9a9387;
+  --ink-scenery: #1f1e1c;
+
+  --vermilion: #c53d2f;
+  --vermilion-hover: #a93124;
+  --vermilion-soft: rgba(197, 61, 47, 0.08);
+  --vermilion-border: rgba(197, 61, 47, 0.42);
+  --jade: #4a735b;
+
+  --border-hairline: rgba(31, 30, 28, 0.10);
+  --border-strong: rgba(31, 30, 28, 0.20);
+  --corner-mark: rgba(31, 30, 28, 0.28);
+
+  /* Liquid Glass Navigation Surface */
+  --glass-bg: rgba(251, 249, 244, 0.66);
+  --glass-bg-active: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(31, 30, 28, 0.09);
+  --glass-specular: rgba(255, 255, 255, 0.88);
+  --glass-shadow:
+    0 8px 30px rgba(31, 30, 28, 0.07),
+    0 1px 2px rgba(31, 30, 28, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(31, 30, 28, 0.04);
+
+  /* Primary Button */
+  --btn-ink-bg: #1f1e1c;
+  --btn-ink-fg: #f8f5ee;
+  --btn-ink-hover: #33312d;
+
+  /* Typography */
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --container-max: 1080px;
+  --nav-height: 76px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 9999px;
+
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  /* Dark Theme — 墨夜 (Ink Night) */
+  --bg-paper: #141311;
+  --bg-paper-deep: #1a1815;
+  --bg-card: #1c1a17;
+  --bg-card-hover: #221f1b;
+  --bg-subtle: rgba(233, 228, 216, 0.06);
+  --bg-code: #1a1815;
+  --bg-code-inline: rgba(233, 228, 216, 0.09);
+
+  --ink-primary: #e9e4d8;
+  --ink-secondary: #cbc4b6;
+  --ink-muted: #938c7f;
+  --ink-faint: #676157;
+  --ink-scenery: #d8d1c2;
+
+  --vermilion: #d64e3f;
+  --vermilion-hover: #e56254;
+  --vermilion-soft: rgba(214, 78, 63, 0.14);
+  --vermilion-border: rgba(214, 78, 63, 0.50);
+  --jade: #6a9a7d;
+
+  --border-hairline: rgba(233, 228, 216, 0.10);
+  --border-strong: rgba(233, 228, 216, 0.22);
+  --corner-mark: rgba(233, 228, 216, 0.30);
+
+  --glass-bg: rgba(28, 26, 23, 0.68);
+  --glass-bg-active: rgba(233, 228, 216, 0.11);
+  --glass-border: rgba(233, 228, 216, 0.13);
+  --glass-specular: rgba(255, 255, 255, 0.12);
+  --glass-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+
+  --btn-ink-bg: #e9e4d8;
+  --btn-ink-fg: #141311;
+  --btn-ink-hover: #f5f1e8;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base Reset & Xuan Paper Atmosphere
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--ink-primary);
+  background-color: var(--bg-paper);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Subtle handmade xuan-paper grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+main {
+  flex: 1 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--vermilion-soft);
+  color: var(--vermilion);
+}
+
+/* ==========================================================================
+   Layout Utilities
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 20px;
+  }
+}
+
+.ink-divider {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-hairline) 8%,
+    var(--border-hairline) 92%,
+    transparent 100%
+  );
+  margin: 0;
+}
+
+/* ==========================================================================
+   Section Headers
+   ========================================================================== */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.section-header__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-left: 6px;
+}
+
+.section-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.section-more:hover {
+  color: var(--vermilion);
+}
+
+.section-more:hover .section-more__arrow {
+  transform: translateX(3px);
+}
+
+.section-more__arrow {
+  transition: transform 0.2s ease;
+}
+
+/* ==========================================================================
+   Rice-Paper Card with Four-Corner Architectural Brackets
+   ========================================================================== */
+
+.paper-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.paper-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+  box-shadow: 0 12px 32px rgba(31, 30, 28, 0.055);
+}
+
+html[data-theme='dark'] .paper-card:hover {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+}
+
+/* Delicate corner brackets (┌ ┐ └ ┘) inspired by traditional bookplates & bk.png */
+.paper-card::before,
+.paper-card::after,
+.paper-card__corners::before,
+.paper-card__corners::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  transition: border-color 0.25s ease;
+}
+
+.paper-card::before {
+  top: 7px;
+  left: 7px;
+  border-top: 1px solid var(--corner-mark);
+  border-left: 1px solid var(--corner-mark);
+}
+
+.paper-card::after {
+  top: 7px;
+  right: 7px;
+  border-top: 1px solid var(--corner-mark);
+  border-right: 1px solid var(--corner-mark);
+}
+
+.paper-card__corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.paper-card__corners::before {
+  bottom: 7px;
+  left: 7px;
+  border-bottom: 1px solid var(--corner-mark);
+  border-left: 1px solid var(--corner-mark);
+}
+
+.paper-card__corners::after {
+  bottom: 7px;
+  right: 7px;
+  border-bottom: 1px solid var(--corner-mark);
+  border-right: 1px solid var(--corner-mark);
+}
+
+.paper-card:hover::before,
+.paper-card:hover::after,
+.paper-card:hover .paper-card__corners::before,
+.paper-card:hover .paper-card__corners::after {
+  border-color: var(--vermilion-border);
+}
+
+/* ==========================================================================
+   Buttons & Pills
+   ========================================================================== */
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: all 0.22s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pill-btn--ink {
+  background: var(--btn-ink-bg);
+  color: var(--btn-ink-fg);
+  border: 1px solid transparent;
+  box-shadow: 0 4px 14px rgba(31, 30, 28, 0.14);
+}
+
+.pill-btn--ink:hover {
+  background: var(--btn-ink-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(31, 30, 28, 0.18);
+}
+
+.pill-btn--paper {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 var(--glass-specular);
+}
+
+.pill-btn--paper:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+.pill-btn--ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  padding: 10px 14px;
+}
+
+.pill-btn--ghost:hover {
+  color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+/* Tag chip */
+.ink-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+/* ==========================================================================
+   Article Prose & Shiki Dual-Theme Code Blocks
+   ========================================================================== */
+
+.prose {
+  font-size: 1rem;
+  line-height: 1.88;
+  color: var(--ink-secondary);
+  word-break: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.35em;
+}
+
+.prose h2 {
+  font-size: 1.48rem;
+  margin-top: 2.4em;
+  margin-bottom: 0.7em;
+  padding-bottom: 0.42em;
+  border-bottom: 1px solid var(--border-hairline);
+  scroll-margin-top: 96px;
+}
+
+.prose h3 {
+  font-size: 1.18rem;
+  margin-top: 1.85em;
+  margin-bottom: 0.5em;
+  scroll-margin-top: 96px;
+}
+
+.prose h4 {
+  font-size: 1.04rem;
+  margin-top: 1.5em;
+  scroll-margin-top: 96px;
+}
+
+.prose p {
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+.prose strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.prose em {
+  font-style: italic;
+  color: var(--ink-primary);
+}
+
+.prose a {
+  color: var(--vermilion);
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion-border);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.prose a:hover {
+  color: var(--vermilion-hover);
+  text-decoration-color: var(--vermilion);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+  margin-top: 1em;
+  margin-bottom: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--ink-faint);
+}
+
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 0.85em 1.25em;
+  border-left: 2.5px solid var(--vermilion);
+  background: var(--bg-subtle);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+}
+
+.prose blockquote p + p {
+  margin-top: 0.7em;
+}
+
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 2.4em 0;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.16em 0.42em;
+  border-radius: 5px;
+  background: var(--bg-code-inline);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+}
+
+.prose pre.astro-code {
+  margin: 1.6em 0;
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-code) !important;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.68;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme='dark'] .prose pre.astro-code {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme='dark'] .astro-code,
+html[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+.prose pre code {
+  font-family: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.6em 0;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.prose th {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+}

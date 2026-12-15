@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SealStamp from '../../components/SealStamp.astro';
+import {
+  getPublishedPosts,
+  getAllTags,
+  formatChineseDate,
+  estimateReadingTime,
+} from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout
+  title="随笔 · 坤舆格物轩"
+  description="郭浩宇的随笔归档：AI 网关、推理调度、模型中转与桌面 Agent 折腾手记。"
+>
+  <section class="archive-page">
+    <div class="container archive-container">
+      <header class="archive-head">
+        <div class="archive-head__title-row">
+          <SealStamp char="文" variant="outline" size="lg" />
+          <h1>随笔</h1>
+          <span class="archive-head__count">共 {posts.length} 篇</span>
+        </div>
+        <p class="archive-head__desc">
+          不追逐喧嚣的资讯流，只把真正拆开过、踩过坑、想明白的东西安静记下来。
+        </p>
+
+        <!-- Tag Filter Bar -->
+        <div class="tag-filter" role="toolbar" aria-label="按标签筛选随笔">
+          <button type="button" class="tag-pill is-active" data-tag="all">
+            全部 <span class="tag-pill__count">{posts.length}</span>
+          </button>
+          {tags.map(({ tag, count }) => (
+            <button type="button" class="tag-pill" data-tag={tag}>
+              {tag} <span class="tag-pill__count">{count}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <hr class="ink-divider" />
+
+      <div class="archive-list" id="archive-list">
+        {posts.map((post) => {
+          const { minutes } = estimateReadingTime(post.body);
+          return (
+            <article class="archive-item" data-tags={post.data.tags.join('|')}>
+              <a href={`/posts/${post.id}/`} class="paper-card archive-card">
+                <span class="paper-card__corners" aria-hidden="true"></span>
+                <div class="archive-card__meta">
+                  <time datetime={post.data.date.toISOString()}>
+                    {formatChineseDate(post.data.date)}
+                  </time>
+                  <span class="meta-dot" aria-hidden="true">·</span>
+                  <span>约 {minutes} 分钟阅读</span>
+                </div>
+
+                <h2 class="archive-card__title">{post.data.title}</h2>
+                <p class="archive-card__summary">{post.data.summary}</p>
+
+                <div class="archive-card__tags">
+                  {post.data.tags.map((t) => (
+                    <span class="ink-tag">{t}</span>
+                  ))}
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+
+      <p class="archive-empty" id="archive-empty" hidden>
+        该标签下暂时还没有随笔。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('.tag-pill'));
+    const items = Array.from(document.querySelectorAll('.archive-item'));
+    const emptyMsg = document.getElementById('archive-empty');
+
+    const applyFilter = (selectedTag) => {
+      let visibleCount = 0;
+      buttons.forEach((btn) => {
+        const isMatch = btn.getAttribute('data-tag') === selectedTag;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+
+      items.forEach((item) => {
+        const raw = item.getAttribute('data-tags') || '';
+        const list = raw ? raw.split('|') : [];
+        const show = selectedTag === 'all' || list.includes(selectedTag);
+        item.toggleAttribute('hidden', !show);
+        if (show) visibleCount += 1;
+      });
+
+      if (emptyMsg) {
+        emptyMsg.toggleAttribute('hidden', visibleCount > 0);
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-tag') || 'all';
+        applyFilter(tag);
+        const url = new URL(window.location.href);
+        if (tag === 'all') {
+          url.searchParams.delete('tag');
+        } else {
+          url.searchParams.set('tag', tag);
+        }
+        window.history.replaceState({}, '', url);
+      });
+    });
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    if (initialTag && buttons.some((b) => b.getAttribute('data-tag') === initialTag)) {
+      applyFilter(initialTag);
+    }
+  })();
+</script>
+
+<style>
+  .archive-page {
+    padding-top: 44px;
+  }
+
+  .archive-container {
+    max-width: 840px;
+  }
+
+  .archive-head {
+    margin-bottom: 30px;
+  }
+
+  .archive-head__title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .archive-head__title-row h1 {
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .archive-head__count {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-left: 4px;
+    padding-top: 4px;
+  }
+
+  .archive-head__desc {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+  }
+
+  .tag-filter {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tag-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .tag-pill.is-active {
+    background: var(--btn-ink-bg);
+    color: var(--btn-ink-fg);
+    border-color: transparent;
+  }
+
+  .tag-pill__count {
+    font-size: 0.74rem;
+    opacity: 0.72;
+  }
+
+  .archive-list {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .archive-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .meta-dot {
+    color: var(--ink-faint);
+  }
+
+  .archive-card__title {
+    font-size: 1.32rem;
+    line-height: 1.42;
+    transition: color 0.2s ease;
+  }
+
+  .archive-card:hover .archive-card__title {
+    color: var(--vermilion);
+  }
+
+  .archive-card__summary {
+    margin-top: 10px;
+    font-size: 0.94rem;
+    line-height: 1.8;
+    color: var(--ink-muted);
+  }
+
+  .archive-card__tags {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .archive-empty {
+    margin-top: 48px;
+    text-align: center;
+    color: var(--ink-muted);
+  }
+</style>

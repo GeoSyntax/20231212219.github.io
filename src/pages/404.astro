@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SealStamp from '../components/SealStamp.astro';
+---
+
+<BaseLayout title="寻页未果 · 坤舆格物轩">
+  <section class="not-found">
+    <div class="container not-found__inner">
+      <SealStamp char="空" variant="outline" size="lg" />
+      <h1 class="not-found__title">山重水复，此页未寻</h1>
+      <p class="not-found__desc">你访问的路径或许已经迁走，不妨回到首页重新翻阅。</p>
+      <a href="/" class="pill-btn pill-btn--ink">回到首页</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 120px 0 80px;
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .not-found__title {
+    font-size: 1.9rem;
+    letter-spacing: 0.06em;
+  }
+
+  .not-found__desc {
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+</style>

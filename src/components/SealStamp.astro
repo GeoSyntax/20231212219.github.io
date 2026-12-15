@@ -1,0 +1,63 @@
+---
+interface Props {
+  char: string;
+  variant?: 'outline' | 'solid';
+  size?: 'sm' | 'md' | 'lg';
+  label?: string;
+}
+
+const { char, variant = 'outline', size = 'md', label } = Astro.props;
+---
+
+<span
+  class:list={['seal-stamp', `seal-stamp--${variant}`, `seal-stamp--${size}`]}
+  aria-hidden={label ? undefined : 'true'}
+  aria-label={label}
+>
+  {char}
+</span>
+
+<style>
+  .seal-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 3px;
+    flex-shrink: 0;
+    user-select: none;
+    letter-spacing: 0;
+  }
+
+  .seal-stamp--outline {
+    color: var(--vermilion);
+    border: 1.25px solid var(--vermilion-border);
+    background: var(--vermilion-soft);
+  }
+
+  .seal-stamp--solid {
+    color: #fbf8f1;
+    background: var(--vermilion);
+    border: 1px solid var(--vermilion);
+  }
+
+  .seal-stamp--sm {
+    width: 20px;
+    height: 20px;
+    font-size: 0.72rem;
+  }
+
+  .seal-stamp--md {
+    width: 24px;
+    height: 24px;
+    font-size: 0.82rem;
+  }
+
+  .seal-stamp--lg {
+    width: 28px;
+    height: 28px;
+    font-size: 0.94rem;
+  }
+</style>

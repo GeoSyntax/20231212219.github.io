@@ -1,0 +1,16 @@
+{
+  "name": "kunyu-gewu-xuan",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "坤舆格物轩 — 郭浩宇的东方水墨个人博客",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  }
+}

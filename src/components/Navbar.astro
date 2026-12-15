@@ -1,0 +1,354 @@
+---
+import SealStamp from './SealStamp.astro';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: '首页', href: '/', match: (p: string) => p === '/' },
+  { label: '随笔', href: '/posts/', match: (p: string) => p.startsWith('/posts') },
+  { label: '小玩意', href: '/#toys', match: () => false },
+  { label: '关于', href: '/about/', match: (p: string) => p.startsWith('/about') },
+];
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a href="/" class="brand-mark" aria-label="坤舆格物轩 首页">
+      <SealStamp char="坤" variant="outline" size="md" />
+      <span class="brand-mark__text">坤舆格物轩</span>
+    </a>
+
+    <!-- Floating Liquid Glass Pill Navigation -->
+    <nav class="glass-nav" aria-label="主导航">
+      <ul class="glass-nav__list">
+        {navItems.map((item) => {
+          const active = item.match(pathname);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['glass-nav__link', { 'is-active': active }]}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <span class="glass-nav__sep" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="切换宣纸与墨夜主题"
+        title="切换宣纸 / 墨夜"
+      >
+        <!-- Moon icon (shown in light mode -> switch to 墨夜) -->
+        <svg class="theme-icon theme-icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" />
+        </svg>
+        <!-- Sun icon (shown in dark mode -> switch to 宣纸) -->
+        <svg class="theme-icon theme-icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile compact glass controls -->
+    <div class="mobile-controls">
+      <button
+        type="button"
+        class="theme-toggle mobile-glass-btn"
+        id="theme-toggle-mobile"
+        aria-label="切换宣纸与墨夜主题"
+      >
+        <svg class="theme-icon theme-icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" />
+        </svg>
+        <svg class="theme-icon theme-icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-glass-btn"
+        id="mobile-menu-toggle"
+        aria-label="展开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Liquid Glass dropdown panel -->
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <nav class="mobile-drawer__panel" aria-label="移动端导航">
+      {navItems.map((item) => {
+        const active = item.match(pathname);
+        return (
+          <a
+            href={item.href}
+            class:list={['mobile-drawer__link', { 'is-active': active }]}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const toggleTheme = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('kunyu-theme', next);
+      } catch {}
+    };
+
+    document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
+
+    const menuBtn = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-drawer');
+    if (menuBtn && drawer) {
+      menuBtn.addEventListener('click', () => {
+        const open = !drawer.hasAttribute('hidden');
+        if (open) {
+          drawer.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        } else {
+          drawer.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          drawer.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+  })();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 16px 0 8px;
+    pointer-events: none;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-mark {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .brand-mark:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+
+  .brand-mark__text {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  /* Liquid Glass Floating Pill Navigation */
+  .glass-nav {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .glass-nav__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 15px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .glass-nav__link:hover {
+    color: var(--ink-primary);
+    background: var(--bg-subtle);
+  }
+
+  .glass-nav__link.is-active {
+    color: var(--ink-primary);
+    font-weight: 500;
+    background: var(--glass-bg-active);
+    box-shadow:
+      0 2px 8px rgba(31, 30, 28, 0.06),
+      inset 0 1px 0 var(--glass-specular);
+  }
+
+  .glass-nav__sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 5px;
+    background: var(--border-hairline);
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink-primary);
+    background: var(--bg-subtle);
+  }
+
+  .theme-icon--sun {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-icon--moon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-icon--sun {
+    display: block;
+  }
+
+  /* Mobile Controls */
+  .mobile-controls {
+    display: none;
+    pointer-events: auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    color: var(--ink-primary);
+    cursor: pointer;
+  }
+
+  .mobile-drawer {
+    pointer-events: auto;
+    padding: 10px 20px 0;
+  }
+
+  .mobile-drawer__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .mobile-drawer__link {
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .mobile-drawer__link:hover,
+  .mobile-drawer__link.is-active {
+    background: var(--glass-bg-active);
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  @media (max-width: 720px) {
+    .site-header {
+      padding: 12px 0 6px;
+    }
+
+    .glass-nav {
+      display: none;
+    }
+
+    .mobile-controls {
+      display: inline-flex;
+    }
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import SealStamp from './SealStamp.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <hr class="ink-divider" />
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <SealStamp char="坤" variant="outline" size="sm" />
+        <span class="site-footer__name">坤舆格物轩</span>
+        <span class="site-footer__motto">· 郭浩宇的案头随笔</span>
+      </div>
+
+      <div class="site-footer__links">
+        <a href="/posts/">随笔</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="/about/">关于</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://github.com/GeoSyntax" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="mailto:haoyug313@gmail.com">Email</a>
+      </div>
+    </div>
+    <p class="site-footer__copy">
+      © {year} 郭浩宇 (GeoSyntax) · 宣纸与墨夜，安静记录折腾与思考
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 84px;
+    padding-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 30px;
+  }
+
+  .site-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .site-footer__name {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-primary);
+  }
+
+  .site-footer__motto {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .site-footer__links {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .site-footer__links a:hover {
+    color: var(--vermilion);
+  }
+
+  .site-footer__links .dot {
+    color: var(--ink-faint);
+  }
+
+  .site-footer__copy {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 640px) {
+    .site-footer {
+      margin-top: 60px;
+    }
+
+    .site-footer__inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

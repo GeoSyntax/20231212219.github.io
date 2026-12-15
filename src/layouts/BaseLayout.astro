@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  showProgress?: boolean;
+}
+
+const {
+  title = '坤舆格物轩 · 郭浩宇',
+  description = '折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。郭浩宇的个人随笔与开源小站。',
+  showProgress = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="郭浩宇 (GeoSyntax)" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="坤舆格物轩" />
+
+    <!-- Fonts: Noto Serif SC + Noto Sans SC + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme FOUC before first paint -->
+    <script is:inline>
+      (() => {
+        try {
+          const param = new URLSearchParams(window.location.search).get('theme');
+          if (param === 'dark' || param === 'light') {
+            document.documentElement.setAttribute('data-theme', param);
+            return;
+          }
+          const saved = localStorage.getItem('kunyu-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
+    <Navbar />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+
+    {showProgress && (
+      <script is:inline>
+        (() => {
+          const bar = document.getElementById('reading-progress');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script>
+    )}
+  </body>
+</html>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--vermilion), #e26d5c);
+    z-index: 80;
+    transition: width 0.08s linear;
+    pointer-events: none;
+  }
+</style>

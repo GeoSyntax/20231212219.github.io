@@ -1,0 +1,350 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SealStamp from '../../components/SealStamp.astro';
+import {
+  getPublishedPosts,
+  formatChineseDate,
+  estimateReadingTime,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const { minutes, words } = estimateReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 坤舆格物轩`}
+  description={post.data.summary}
+  showProgress={true}
+>
+  <article class="article-page">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href="/posts/">随笔</a>
+      </nav>
+
+      <!-- Article Header -->
+      <header class="article-header">
+        <h1 class="article-title">{post.data.title}</h1>
+
+        <div class="article-meta">
+          <time datetime={post.data.date.toISOString()}>
+            {formatChineseDate(post.data.date)}
+          </time>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>约 {words} 字</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>阅读约 {minutes} 分钟</span>
+        </div>
+
+        <div class="article-tags">
+          {post.data.tags.map((tag) => (
+            <a href={`/posts/?tag=${encodeURIComponent(tag)}`} class="ink-tag article-tag-link">
+              {tag}
+            </a>
+          ))}
+        </div>
+      </header>
+
+      <hr class="ink-divider article-rule" />
+
+      <!-- Main Body + Desktop Sticky TOC -->
+      <div class:list={['article-layout', { 'has-toc': tocHeadings.length > 0 }]}>
+        <div class="article-main">
+          <div class="prose">
+            <Content />
+          </div>
+
+          <div class="article-colophon">
+            <SealStamp char="印" variant="outline" size="sm" />
+            <span>完笔于坤舆格物轩 · 欢迎来信交流</span>
+          </div>
+
+          <!-- Prev / Next Navigation -->
+          <nav class="article-nav" aria-label="上一篇与下一篇">
+            {prevPost ? (
+              <a href={`/posts/${prevPost.id}/`} class="paper-card nav-card nav-card--prev">
+                <span class="paper-card__corners" aria-hidden="true"></span>
+                <span class="nav-card__label">← 上一篇</span>
+                <span class="nav-card__title">{prevPost.data.title}</span>
+              </a>
+            ) : (
+              <div class="nav-card-spacer"></div>
+            )}
+
+            {nextPost ? (
+              <a href={`/posts/${nextPost.id}/`} class="paper-card nav-card nav-card--next">
+                <span class="paper-card__corners" aria-hidden="true"></span>
+                <span class="nav-card__label">下一篇 →</span>
+                <span class="nav-card__title">{nextPost.data.title}</span>
+              </a>
+            ) : (
+              <div class="nav-card-spacer"></div>
+            )}
+          </nav>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <aside class="article-toc" aria-label="文章目录">
+            <div class="article-toc__sticky">
+              <div class="article-toc__title">
+                <SealStamp char="目" variant="outline" size="sm" />
+                <span>目录</span>
+              </div>
+              <ul class="article-toc__list">
+                {tocHeadings.map((h) => (
+                  <li class:list={['toc-item', { 'toc-item--sub': h.depth === 3 }]}>
+                    <a href={`#${h.slug}`} class="toc-link" data-toc-slug={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const links = Array.from(document.querySelectorAll('.toc-link'));
+    if (!links.length) return;
+
+    const headings = links
+      .map((link) => document.getElementById(link.getAttribute('data-toc-slug') || ''))
+      .filter(Boolean);
+
+    if (!headings.length) return;
+
+    const setActive = (id) => {
+      links.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('data-toc-slug') === id);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) {
+          setActive(visible.target.id);
+        }
+      },
+      { rootMargin: '-90px 0px -65% 0px', threshold: 0 }
+    );
+
+    headings.forEach((el) => observer.observe(el));
+    setActive(headings[0].id);
+  })();
+</script>
+
+<style>
+  .article-page {
+    padding-top: 36px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--vermilion);
+  }
+
+  .article-header {
+    max-width: 740px;
+  }
+
+  .article-title {
+    font-size: clamp(1.7rem, 3.4vw, 2.32rem);
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+  }
+
+  .article-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .meta-dot {
+    color: var(--ink-faint);
+  }
+
+  .article-tags {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .article-tag-link:hover {
+    color: var(--vermilion);
+    border-color: var(--vermilion-border);
+    background: var(--vermilion-soft);
+  }
+
+  .article-rule {
+    margin: 30px 0 38px;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 740px);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .article-layout.has-toc {
+    grid-template-columns: minmax(0, 720px) 228px;
+    justify-content: space-between;
+  }
+
+  .article-colophon {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px dashed var(--border-hairline);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  /* Prev / Next */
+  .article-nav {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .nav-card {
+    padding: 18px 22px;
+    gap: 8px;
+  }
+
+  .nav-card--next {
+    text-align: right;
+  }
+
+  .nav-card__label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .nav-card__title {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.45;
+    transition: color 0.2s ease;
+  }
+
+  .nav-card:hover .nav-card__title {
+    color: var(--vermilion);
+  }
+
+  /* Desktop Sticky TOC */
+  .article-toc__sticky {
+    position: sticky;
+    top: 96px;
+    padding-left: 18px;
+    border-left: 1px solid var(--border-hairline);
+  }
+
+  .article-toc__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-bottom: 14px;
+  }
+
+  .article-toc__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toc-item--sub {
+    padding-left: 12px;
+  }
+
+  .toc-link {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .toc-link:hover {
+    color: var(--ink-primary);
+  }
+
+  .toc-link.is-active {
+    color: var(--vermilion);
+    font-weight: 500;
+  }
+
+  @media (max-width: 1020px) {
+    .article-layout.has-toc {
+      grid-template-columns: minmax(0, 740px);
+    }
+
+    .article-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .article-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .nav-card--next {
+      text-align: left;
+    }
+
+    .nav-card-spacer {
+      display: none;
+    }
+  }
+</style>

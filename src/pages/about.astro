@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SealStamp from '../components/SealStamp.astro';
+---
+
+<BaseLayout
+  title="关于 · 坤舆格物轩"
+  description="关于郭浩宇与「坤舆格物轩」：从地理信息出发，折腾 AI 网关、推理调度与手边小工具。"
+>
+  <section class="about-page">
+    <div class="container about-container">
+      <header class="about-head">
+        <img
+          src="/avatar.svg"
+          alt="坤舆格物轩水墨团扇头像"
+          width="88"
+          height="88"
+          class="about-avatar"
+        />
+        <div>
+          <div class="about-title-row">
+            <SealStamp char="印" variant="outline" size="lg" />
+            <h1>关于小站</h1>
+          </div>
+          <p class="about-tagline">郭浩宇（GeoSyntax）· 坤舆格物轩主人</p>
+        </div>
+      </header>
+
+      <hr class="ink-divider about-rule" />
+
+      <div class="prose about-prose">
+        <h2>为什么叫「坤舆格物轩」</h2>
+        <p>
+          <strong>「坤舆」</strong>源自我的本行——地理信息科学（GIS）。古人以《坤舆万国全图》丈量山川经纬，我最早接触代码，也是从坐标系、栅格影像与空间拓扑开始的。这段底色让我习惯把任何复杂系统都想象成一张地图：哪里是主干道，哪里容易堵车，边界又画在何处。
+        </p>
+        <p>
+          <strong>「格物」</strong>则是这几年在 AI 工程里最让人着迷的部分。大语言模型摆在台面上像一只深不见底的黑盒，但只要掀开一层层外壳——从网关准入、KV Cache 亲和、流式节拍遥测，到操作系统底层的语义控件树——里面其实依然是清晰、诚实、可以反复推敲的计算机科学。
+        </p>
+        <p>
+          至于<strong>「轩」</strong>，不过是想在喧闹的互联网角落里，留一间铺着宣纸的小书房。不堆砌履历，不贴满徽章，只安静放几篇自己真的想明白过的随笔。
+        </p>
+
+        <h2>最近常折腾的事</h2>
+        <p>
+          日常大部分好奇心都花在两类事情上：一边是偏底层的 <strong>AI 网关、推理调度与模型代理可观测性</strong>，琢磨怎么让有限的算力和不那么稳定的外部渠道变得可控、诚实、低延迟；另一边则是完全出于兴致的<strong>小玩意</strong>——用语义控件树驱动的桌面 GUI Agent（Coop）、给 Agent 会话加回滚分叉的时光机插件、顺手监控社区和校招岗位的机器人，还有看视频省心的浏览器小脚本。
+        </p>
+
+        <blockquote>
+          <p>写代码最舒服的时刻，往往不是做出多宏大的系统，而是把一个让自己皱眉的小麻烦，打磨成一件安静顺手的小器物。</p>
+        </blockquote>
+
+        <h2>如何找到我</h2>
+        <p>
+          如果你对这里的某篇随笔有不同看法，也在折腾推理网关、模型中转或者本地桌面 Agent，随时欢迎来信聊聊，或者在 GitHub 上打个招呼。
+        </p>
+      </div>
+
+      <div class="contact-strip">
+        <a href="mailto:haoyug313@gmail.com" class="paper-card contact-card">
+          <span class="paper-card__corners" aria-hidden="true"></span>
+          <span class="contact-card__label">来信 · Email</span>
+          <span class="contact-card__value">haoyug313@gmail.com</span>
+        </a>
+
+        <a
+          href="https://github.com/GeoSyntax"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="paper-card contact-card"
+        >
+          <span class="paper-card__corners" aria-hidden="true"></span>
+          <span class="contact-card__label">代码 · GitHub</span>
+          <span class="contact-card__value">github.com/GeoSyntax</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-top: 44px;
+  }
+
+  .about-container {
+    max-width: 760px;
+  }
+
+  .about-head {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .about-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+    box-shadow:
+      0 6px 20px rgba(31, 30, 28, 0.08),
+      0 0 0 1px var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .about-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .about-title-row h1 {
+    font-size: 1.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  .about-tagline {
+    margin-top: 6px;
+    font-size: 0.94rem;
+    color: var(--ink-muted);
+  }
+
+  .about-rule {
+    margin: 30px 0 34px;
+  }
+
+  .about-prose h2:first-child {
+    margin-top: 0;
+  }
+
+  .contact-strip {
+    margin-top: 36px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .contact-card {
+    padding: 20px 24px;
+    gap: 6px;
+  }
+
+  .contact-card__label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .contact-card__value {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    color: var(--ink-primary);
+    transition: color 0.2s ease;
+  }
+
+  .contact-card:hover .contact-card__value {
+    color: var(--vermilion);
+  }
+
+  @media (max-width: 640px) {
+    .about-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .contact-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
