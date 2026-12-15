@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "坤舆格物轩 — 郭浩宇的东方水墨个人博客",
+  "description": "坤舆格物轩 — GeoSyntax 的东方水墨个人博客",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

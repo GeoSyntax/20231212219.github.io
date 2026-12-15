@@ -10,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = '坤舆格物轩 · 郭浩宇',
-  description = '折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。郭浩宇的个人随笔与开源小站。',
+  title = '坤舆格物轩 · GeoSyntax',
+  description = '折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。GeoSyntax 的个人随笔与开源小站。',
   showProgress = false,
 } = Astro.props;
 
@@ -25,7 +25,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="郭浩宇 (GeoSyntax)" />
+    <meta name="author" content="GeoSyntax" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 

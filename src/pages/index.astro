@@ -5,7 +5,7 @@ import SealStamp from '../components/SealStamp.astro';
 import { getPublishedPosts, formatChineseDate, estimateReadingTime } from '../utils/posts';
 
 const posts = await getPublishedPosts();
-const latestPosts = posts.slice(0, 3);
+const latestPosts = posts.slice(0, 4);
 
 const toys = [
   {
@@ -40,8 +40,8 @@ const toys = [
 ---
 
 <BaseLayout
-  title="坤舆格物轩 · 郭浩宇"
-  description="折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。郭浩宇的东方水墨个人博客。"
+  title="坤舆格物轩 · GeoSyntax"
+  description="折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。GeoSyntax 的东方水墨个人博客。"
 >
   <!-- HERO: Oriental Ink-Wash Bamboo & Misty Mountains -->
   <section class="hero">
@@ -61,7 +61,7 @@ const toys = [
         </div>
 
         <h1 class="hero__title">
-          <span>你好，我是郭浩宇</span>
+          <span>你好，我是 GeoSyntax</span>
           <SealStamp char="印" variant="outline" size="lg" />
         </h1>
 
@@ -117,7 +117,7 @@ const toys = [
           <h2 class="section-title">最新随笔</h2>
         </div>
         <a href="/posts/" class="section-more">
-          <span>全部随笔</span>
+          <span>全部随笔（{posts.length}）</span>
           <span class="section-more__arrow" aria-hidden="true">→</span>
         </a>
       </div>
@@ -149,23 +149,6 @@ const toys = [
             </a>
           );
         })}
-
-        <!-- Balanced 4th quiet archive card for 2x2 architectural harmony -->
-        <a href="/posts/" class="paper-card essay-card essay-card--archive">
-          <span class="paper-card__corners" aria-hidden="true"></span>
-          <div class="archive-card__seal">
-            <SealStamp char="思" variant="outline" size="md" />
-            <span class="archive-card__label">案头存稿</span>
-          </div>
-          <h3 class="essay-card__title">按标签翻阅全部随笔</h3>
-          <p class="essay-card__summary">
-            这里不追逐热点快讯，只留存踩过坑、拆明白的真实记录。目前已收录 {posts.length} 篇长文，陆续添墨中。
-          </p>
-          <div class="essay-card__foot">
-            <span>进入随笔归档</span>
-            <span class="essay-card__arrow" aria-hidden="true">→</span>
-          </div>
-        </a>
       </div>
     </div>
   </section>
@@ -571,8 +554,8 @@ const toys = [
     }
 
     .hero__title {
-      font-size: 1.92rem;
-      gap: 10px;
+      font-size: 1.62rem;
+      gap: 8px;
     }
 
     .hero__subtitle {
