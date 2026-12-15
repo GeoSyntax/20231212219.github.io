@@ -1,6 +1,6 @@
-# 坤舆格物轩 · dxghy.me
+# 坤舆格物轩 · blog.ghy.ccwu.cc
 
-GeoSyntax 的东方水墨个人博客「坤舆格物轩」，基于 Astro 构建并部署至 GitHub Pages（自定义域名 `https://dxghy.me`）。
+GeoSyntax 的东方水墨个人博客「坤舆格物轩」，基于 Astro 构建并部署至 GitHub Pages（自定义域名 `https://blog.ghy.ccwu.cc`）。
 
 ## 本地预览与构建
 

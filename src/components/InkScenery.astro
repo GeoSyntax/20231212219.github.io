@@ -51,38 +51,87 @@ const { variant = 'hero' } = Astro.props;
         <stop offset="50%" stop-color="currentColor" stop-opacity="0.78" />
         <stop offset="100%" stop-color="currentColor" stop-opacity="0.58" />
       </linearGradient>
+
+      <!-- Delicate lower-horizon ink-mist wave washes -->
+      <linearGradient id="mist-wave-upper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="currentColor" stop-opacity="0.09" />
+        <stop offset="38%" stop-color="currentColor" stop-opacity="0.045" />
+        <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
+
+      <linearGradient id="mist-wave-lower" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="currentColor" stop-opacity="0.07" />
+        <stop offset="48%" stop-color="currentColor" stop-opacity="0.032" />
+        <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
     </defs>
 
-    <!-- LAYER 1: Far misty mountain peaks (gently lower on left for crisp text legibility) -->
-    <g class="scenery-mountains">
+    <!-- LAYER 1A: Far misty mountain peaks (distant parallax plane) -->
+    <g class="scenery-mountains scenery-layer-far" data-parallax-x="3.8" data-parallax-y="1.8">
       <path
-        d="M -40 584 Q 96 530 226 554 Q 354 576 472 526 Q 592 472 718 504 Q 848 538 978 468 Q 1112 396 1252 456 Q 1348 498 1480 444 L 1480 760 L -40 760 Z"
+        d="M -60 584 Q 96 530 226 554 Q 354 576 472 526 Q 592 472 718 504 Q 848 538 978 468 Q 1112 396 1252 456 Q 1348 498 1500 444 L 1500 760 L -60 760 Z"
         fill="url(#mtn-wash-far)"
       />
       <!-- Subtle crest ink line on far peaks -->
       <path
-        d="M -20 580 Q 96 530 226 554 Q 354 576 472 526 Q 592 472 718 504 Q 848 538 978 468 Q 1112 396 1252 456"
+        d="M -40 580 Q 96 530 226 554 Q 354 576 472 526 Q 592 472 718 504 Q 848 538 978 468 Q 1112 396 1252 456"
         stroke="currentColor"
         stroke-opacity="0.08"
         stroke-width="1.2"
         fill="none"
       />
+    </g>
 
-      <!-- Midground mountain ridge -->
+    <!-- LAYER 1B: Midground mountain ridge & lower gentle hills (mid parallax plane) -->
+    <g class="scenery-mountains-mid scenery-layer-mid" data-parallax-x="7.2" data-parallax-y="3.4">
       <path
-        d="M -40 644 Q 116 588 272 614 Q 408 636 544 590 Q 672 544 798 586 Q 932 630 1068 564 Q 1194 504 1326 558 Q 1402 588 1480 552 L 1480 760 L -40 760 Z"
+        d="M -60 644 Q 116 588 272 614 Q 408 636 544 590 Q 672 544 798 586 Q 932 630 1068 564 Q 1194 504 1326 558 Q 1402 588 1500 552 L 1500 760 L -60 760 Z"
         fill="url(#mtn-wash-mid)"
       />
 
       <!-- Lower gentle hills fading into page -->
       <path
-        d="M -40 704 Q 160 664 338 688 Q 528 712 722 668 Q 888 628 1056 676 Q 1236 724 1480 668 L 1480 760 L -40 760 Z"
+        d="M -60 704 Q 160 664 338 688 Q 528 712 722 668 Q 888 628 1056 676 Q 1236 724 1500 668 L 1500 760 L -60 760 Z"
         fill="url(#mtn-wash-near)"
       />
     </g>
 
+    <!-- LAYER 1C: Delicate continuous horizontal ink-mist wave drift near lower Hero horizon -->
+    {variant === 'hero' && (
+      <g class="scenery-mist-horizon" data-parallax-x="5.4" data-parallax-y="2.4">
+        <g class="mist-drift mist-drift--slow">
+          <path
+            d="M 0 606 C 240 570, 480 570, 720 606 C 960 642, 1200 642, 1440 606 C 1680 570, 1920 570, 2160 606 C 2400 642, 2640 642, 2880 606 L 2880 760 L 0 760 Z"
+            fill="url(#mist-wave-upper)"
+          />
+          <path
+            d="M 0 606 C 240 570, 480 570, 720 606 C 960 642, 1200 642, 1440 606 C 1680 570, 1920 570, 2160 606 C 2400 642, 2640 642, 2880 606"
+            stroke="currentColor"
+            stroke-opacity="0.065"
+            stroke-width="1.15"
+            fill="none"
+          />
+        </g>
+
+        <g class="mist-drift mist-drift--counter">
+          <path
+            d="M 0 658 C 120 680, 240 680, 360 658 C 480 636, 600 636, 720 658 C 840 680, 960 680, 1080 658 C 1200 636, 1320 636, 1440 658 C 1560 680, 1680 680, 1800 658 C 1920 636, 2040 636, 2160 658 C 2280 680, 2400 680, 2520 658 C 2640 636, 2760 636, 2880 658 L 2880 760 L 0 760 Z"
+            fill="url(#mist-wave-lower)"
+          />
+          <path
+            d="M 0 658 C 120 680, 240 680, 360 658 C 480 636, 600 636, 720 658 C 840 680, 960 680, 1080 658 C 1200 636, 1320 636, 1440 658 C 1560 680, 1680 680, 1800 658 C 1920 636, 2040 636, 2160 658 C 2280 680, 2400 680, 2520 658 C 2640 636, 2760 636, 2880 658"
+            stroke="currentColor"
+            stroke-opacity="0.05"
+            stroke-width="0.95"
+            fill="none"
+          />
+        </g>
+      </g>
+    )}
+
     <!-- LAYER 2: Top-left delicate overhanging bamboo sprig (like reference bk.png) -->
-    <g class="scenery-top-left bamboo-sway bamboo-sway-slow" style="transform-origin: 40px 0px;" opacity="0.46">
+    <g class="scenery-top-left-wrap" data-parallax-x="8.2" data-parallax-y="4.2">
+      <g class="scenery-top-left bamboo-sway bamboo-sway-slow" style="transform-origin: 40px 0px;" opacity="0.46">
       <path d="M 210 -8 Q 130 22 48 26 Q 16 28 -10 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       <path d="M 142 15 Q 164 46 178 76" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
       <path d="M 80 24 Q 68 58 58 84" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
@@ -95,10 +144,11 @@ const { variant = 'hero' } = Astro.props;
       <path d="M 160 48 C 142 66 126 86 114 112 C 132 90 146 69 160 48 Z" fill="currentColor" opacity="0.78" />
       <path d="M 166 54 C 156 78 150 100 150 124 C 156 101 162 78 166 54 Z" fill="currentColor" opacity="0.68" />
       <path d="M 164 48 C 142 54 120 66 102 82 C 124 70 144 58 164 48 Z" fill="currentColor" opacity="0.52" />
+      </g>
     </g>
 
     <!-- LAYER 3: Distant faded midground bamboo grove (soft ink wash, never fights text) -->
-    <g class="scenery-mid-bamboo" opacity="0.18">
+    <g class="scenery-mid-bamboo" data-parallax-x="7.6" data-parallax-y="3.8" opacity="0.18">
       <!-- Far-left slender stalk -->
       <path d="M 28 760 L 34 590 L 39 430 L 42 260" stroke="currentColor" stroke-width="2.2" />
       <line x1="30" y1="590" x2="38" y2="590" stroke="currentColor" stroke-width="1.6" />
@@ -128,7 +178,7 @@ const { variant = 'hero' } = Astro.props;
     </g>
 
     <!-- LAYER 4: Foreground right-side ink boulders -->
-    <g class="scenery-rocks">
+    <g class="scenery-rocks" data-parallax-x="10.2" data-parallax-y="4.8">
       <path
         d="M 1080 760 Q 1124 686 1186 676 Q 1244 666 1286 716 Q 1310 742 1326 760 Z"
         fill="url(#rock-wash)"
@@ -157,7 +207,7 @@ const { variant = 'hero' } = Astro.props;
     </g>
 
     <!-- LAYER 5: Foreground expressive ink bamboo (right side) -->
-    <g class="scenery-fg-bamboo">
+    <g class="scenery-fg-bamboo" data-parallax-x="11.6" data-parallax-y="5.8">
       <!-- Companion slender bamboo stalk -->
       <g opacity="0.62">
         <path d="M 1344 760 Q 1308 610 1266 470 Q 1228 345 1178 214" stroke="url(#bamboo-fade-main)" stroke-width="5.2" stroke-linecap="round" />
@@ -253,7 +303,7 @@ const { variant = 'hero' } = Astro.props;
     </g>
 
     <!-- LAYER 6: Subtle poetic vertical colophon & tiny vermilion seal (desktop atmosphere) -->
-    <g class="scenery-inscription">
+    <g class="scenery-inscription" data-parallax-x="9.2" data-parallax-y="4.4">
       <text
         x="1334"
         y="224"
@@ -279,6 +329,103 @@ const { variant = 'hero' } = Astro.props;
     </g>
   </svg>
 </div>
+
+{variant === 'hero' && (
+  <script is:inline>
+    (() => {
+      const scenery = document.querySelector('.ink-scenery--hero');
+      if (!scenery) return;
+      const hero = scenery.closest('.hero') || scenery.parentElement;
+      if (!hero) return;
+
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (motionQuery.matches || !finePointerQuery.matches) return;
+
+      const layers = Array.from(scenery.querySelectorAll('[data-parallax-x]')).map((el) => ({
+        el,
+        dx: parseFloat(el.getAttribute('data-parallax-x') || '0'),
+        dy: parseFloat(el.getAttribute('data-parallax-y') || '0'),
+      }));
+      if (!layers.length) return;
+
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let rafId = null;
+      let reduced = motionQuery.matches;
+
+      const apply = (nx, ny) => {
+        for (let i = 0; i < layers.length; i++) {
+          const l = layers[i];
+          const tx = (-nx * l.dx).toFixed(2);
+          const ty = (-ny * l.dy).toFixed(2);
+          l.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        }
+      };
+
+      const step = () => {
+        const lerp = 0.068;
+        currentX += (targetX - currentX) * lerp;
+        currentY += (targetY - currentY) * lerp;
+
+        apply(currentX, currentY);
+
+        if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          currentX = targetX;
+          currentY = targetY;
+          apply(currentX, currentY);
+          rafId = null;
+        }
+      };
+
+      const wake = () => {
+        if (reduced || rafId !== null) return;
+        rafId = requestAnimationFrame(step);
+      };
+
+      const onMove = (e) => {
+        if (reduced || window.innerWidth <= 768) return;
+        const rect = hero.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        targetX = nx;
+        targetY = ny;
+        wake();
+      };
+
+      const onLeave = () => {
+        targetX = 0;
+        targetY = 0;
+        wake();
+      };
+
+      hero.addEventListener('mousemove', onMove, { passive: true });
+      hero.addEventListener('mouseleave', onLeave, { passive: true });
+
+      if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', (e) => {
+          reduced = e.matches;
+          if (reduced) {
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            targetX = 0;
+            targetY = 0;
+            currentX = 0;
+            currentY = 0;
+            apply(0, 0);
+          }
+        });
+      }
+    })();
+  </script>
+)}
 
 <style>
   .ink-scenery {
@@ -315,6 +462,48 @@ const { variant = 'hero' } = Astro.props;
 
   .bamboo-sway {
     will-change: transform;
+  }
+
+  .scenery-layer-far,
+  .scenery-mountains-mid,
+  .scenery-mist-horizon,
+  .scenery-top-left-wrap,
+  .scenery-mid-bamboo,
+  .scenery-rocks,
+  .scenery-fg-bamboo,
+  .scenery-inscription {
+    will-change: transform;
+  }
+
+  /* Continuous horizontal ink-mist wave drift near lower Hero horizon */
+  .mist-drift {
+    will-change: transform;
+  }
+
+  .mist-drift--slow {
+    animation: mistWaveDrift 36s linear infinite;
+  }
+
+  .mist-drift--counter {
+    animation: mistWaveDriftReverse 50s linear infinite;
+  }
+
+  @keyframes mistWaveDrift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-1440px, 0, 0);
+    }
+  }
+
+  @keyframes mistWaveDriftReverse {
+    0% {
+      transform: translate3d(-1440px, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   .bamboo-sway-1 {
@@ -382,7 +571,9 @@ const { variant = 'hero' } = Astro.props;
     .bamboo-sway-1,
     .bamboo-sway-2,
     .bamboo-sway-3,
-    .bamboo-sway-slow {
+    .bamboo-sway-slow,
+    .mist-drift--slow,
+    .mist-drift--counter {
       animation: none;
     }
   }

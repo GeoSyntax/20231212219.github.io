@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://dxghy.me',
+  site: 'https://blog.ghy.ccwu.cc',
   output: 'static',
   trailingSlash: 'always',
   markdown: {

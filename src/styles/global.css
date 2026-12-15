@@ -39,6 +39,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.90),
     inset 0 -1px 0 rgba(31, 30, 28, 0.04);
 
+  /* Liquid Glass Specular Tracking Tokens */
+  --specular-nav-rgb: 255 255 255;
+  --specular-nav-tint-rgb: 197 61 47;
+  --specular-nav-alpha: 0.72;
+  --specular-card-rgb: 255 255 255;
+  --specular-card-tint-rgb: 197 61 47;
+  --specular-card-alpha: 0.76;
+  --specular-card-tint-alpha: 0.045;
+  --specular-card-rim: rgba(255, 255, 255, 0.92);
+
   /* Primary Button */
   --btn-ink-bg: #1f1e1c;
   --btn-ink-fg: #f8f5ee;
@@ -94,6 +104,15 @@ html[data-theme='dark'] {
     0 1px 2px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.11),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+
+  --specular-nav-rgb: 233 228 216;
+  --specular-nav-tint-rgb: 214 78 63;
+  --specular-nav-alpha: 0.18;
+  --specular-card-rgb: 233 228 216;
+  --specular-card-tint-rgb: 214 78 63;
+  --specular-card-alpha: 0.105;
+  --specular-card-tint-alpha: 0.048;
+  --specular-card-rim: rgba(233, 228, 216, 0.16);
 
   --btn-ink-bg: #e9e4d8;
   --btn-ink-fg: #141311;
@@ -269,33 +288,68 @@ p {
 }
 
 /* ==========================================================================
-   Rice-Paper Card with Four-Corner Architectural Brackets
+   Rice-Paper Card with Four-Corner Architectural Brackets & Specular Tracking
    ========================================================================== */
 
+@property --specular-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .paper-card {
+  --mx: 50%;
+  --my: 50%;
+  --specular-opacity: 0;
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 26px 28px;
-  background: var(--bg-card);
+  background-color: var(--bg-card);
+  background-image:
+    radial-gradient(
+      280px circle at var(--mx) var(--my),
+      rgb(var(--specular-card-rgb) / calc(var(--specular-card-alpha) * var(--specular-opacity))) 0%,
+      rgb(var(--specular-card-tint-rgb) / calc(var(--specular-card-tint-alpha) * var(--specular-opacity))) 42%,
+      transparent 74%
+    ),
+    linear-gradient(
+      135deg,
+      rgb(var(--specular-card-rgb) / calc(0.24 * var(--specular-opacity))) 0%,
+      transparent 48%
+    );
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease,
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
+    --specular-opacity 0.32s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
 .paper-card:hover {
-  transform: translateY(-2px);
+  --specular-opacity: 1;
+  transform: translateY(-3px);
   border-color: var(--border-strong);
-  background: var(--bg-card-hover);
-  box-shadow: 0 12px 32px rgba(31, 30, 28, 0.055);
+  background-color: var(--bg-card-hover);
+  box-shadow:
+    0 14px 34px rgba(31, 30, 28, 0.068),
+    0 2px 6px rgba(31, 30, 28, 0.03),
+    inset 0 1px 0 var(--specular-card-rim);
 }
 
 html[data-theme='dark'] .paper-card:hover {
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 var(--specular-card-rim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-card:hover {
+    transform: none;
+  }
 }
 
 /* Delicate corner brackets (┌ ┐ └ ┘) inspired by traditional bookplates & bk.png */

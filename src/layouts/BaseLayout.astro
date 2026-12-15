@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import InkWaveCanvas from '../components/InkWaveCanvas.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 
@@ -66,12 +67,64 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
+    <InkWaveCanvas />
     {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
     <Navbar />
     <main>
       <slot />
     </main>
     <Footer />
+
+    <!-- Liquid Glass specular light tracking (--mx, --my) for nav pills & paper cards -->
+    <script is:inline>
+      (() => {
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        if (motionQuery.matches || !finePointerQuery.matches) return;
+
+        const targets = document.querySelectorAll('.glass-nav, .brand-mark, .paper-card');
+        if (!targets.length) return;
+
+        targets.forEach((el) => {
+          let frame = null;
+          let lastX = 0;
+          let lastY = 0;
+
+          const flush = () => {
+            frame = null;
+            el.style.setProperty('--mx', `${lastX.toFixed(1)}px`);
+            el.style.setProperty('--my', `${lastY.toFixed(1)}px`);
+          };
+
+          el.addEventListener(
+            'mousemove',
+            (e) => {
+              if (motionQuery.matches) return;
+              const rect = el.getBoundingClientRect();
+              lastX = e.clientX - rect.left;
+              lastY = e.clientY - rect.top;
+              if (frame === null) {
+                frame = requestAnimationFrame(flush);
+              }
+            },
+            { passive: true }
+          );
+
+          el.addEventListener(
+            'mouseleave',
+            () => {
+              if (frame !== null) {
+                cancelAnimationFrame(frame);
+                frame = null;
+              }
+              el.style.setProperty('--mx', '50%');
+              el.style.setProperty('--my', '50%');
+            },
+            { passive: true }
+          );
+        });
+      })();
+    </script>
 
     {showProgress && (
       <script is:inline>

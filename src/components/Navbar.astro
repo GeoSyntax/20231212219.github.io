@@ -166,6 +166,10 @@ const navItems = [
   }
 
   .brand-mark {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
@@ -173,16 +177,70 @@ const navItems = [
     padding: 7px 14px 7px 10px;
     border-radius: var(--radius-pill);
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .brand-mark::before,
+  .glass-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background:
+      radial-gradient(
+        130px circle at var(--mx) var(--my),
+        rgb(var(--specular-nav-rgb) / var(--specular-nav-alpha)) 0%,
+        rgb(var(--specular-nav-tint-rgb) / 0.055) 45%,
+        transparent 74%
+      );
+    transition: opacity 0.28s ease;
+  }
+
+  .brand-mark::after,
+  .glass-nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(
+      95px circle at var(--mx) 0%,
+      rgb(var(--specular-nav-rgb) / calc(var(--specular-nav-alpha) * 0.85)) 0%,
+      transparent 72%
+    );
+    mask: linear-gradient(#000 0 0) top / 100% 1.5px no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% 1.5px no-repeat;
+    transition: opacity 0.28s ease;
+  }
+
+  .brand-mark > *,
+  .glass-nav > * {
+    position: relative;
+    z-index: 1;
   }
 
   .brand-mark:hover {
-    transform: translateY(-1px);
+    transform: translateY(-1.5px);
     border-color: var(--border-strong);
+  }
+
+  .brand-mark:hover::before,
+  .brand-mark:hover::after,
+  .glass-nav:hover::before,
+  .glass-nav:hover::after {
+    opacity: 1;
   }
 
   .brand-mark__text {
@@ -196,6 +254,10 @@ const navItems = [
 
   /* Liquid Glass Floating Pill Navigation */
   .glass-nav {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
@@ -203,10 +265,26 @@ const navItems = [
     padding: 5px 7px;
     border-radius: var(--radius-pill);
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.26s ease,
+      box-shadow 0.26s ease;
+  }
+
+  .glass-nav:hover {
+    transform: translateY(-1.5px);
+    border-color: var(--border-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand-mark:hover,
+    .glass-nav:hover {
+      transform: none;
+    }
   }
 
   .glass-nav__list {

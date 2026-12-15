@@ -1,0 +1,573 @@
+---
+// Full-viewport Oriental sumi-ink wave & water-ripple interactive canvas.
+// Sits cleanly above xuan-paper background (z-index: 0) and behind content (main z-index: 1).
+---
+
+<canvas class="ink-wave-canvas" id="ink-wave-canvas" aria-hidden="true"></canvas>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('ink-wave-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+    let lastTime = 0;
+
+    // Theme-adaptive ink & mist palettes
+    const PALETTES = {
+      light: {
+        // 宣纸: soft charcoal sumi-ink, mist-stone wash, faint vermilion accent
+        ink: [31, 30, 28],
+        mist: [82, 77, 68],
+        vermilion: [197, 61, 47],
+        haloAlpha: 0.072,
+        ribbonAlpha: 0.165,
+        coreAlpha: 0.28,
+        rippleAlpha: 0.24,
+        washAlpha: 0.046,
+        vermilionAlpha: 0.26,
+      },
+      dark: {
+        // 墨夜: soft luminous parchment mist & warm vermilion whispers
+        ink: [233, 228, 216],
+        mist: [184, 177, 163],
+        vermilion: [214, 78, 63],
+        haloAlpha: 0.062,
+        ribbonAlpha: 0.145,
+        coreAlpha: 0.25,
+        rippleAlpha: 0.22,
+        washAlpha: 0.042,
+        vermilionAlpha: 0.28,
+      },
+    };
+
+    const getPalette = () =>
+      document.documentElement.getAttribute('data-theme') === 'dark'
+        ? PALETTES.dark
+        : PALETTES.light;
+
+    let palette = getPalette();
+
+    const rgba = (rgb, a) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a.toFixed(4)})`;
+
+    // Active strokes (each stroke is an array of trail points)
+    const strokes = [];
+    let currentStroke = null;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let lastMoveTime = 0;
+    let hasLastPointer = false;
+    let distanceSinceRipple = 0;
+    let nextRippleSpacing = 74;
+    let lastTouchTime = 0;
+
+    // Expanding concentric water ripples
+    const ripples = [];
+
+    // Subtle diffusing ink-mist blooms on gentle turns
+    const blooms = [];
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+
+    const clearAll = () => {
+      strokes.length = 0;
+      ripples.length = 0;
+      blooms.length = 0;
+      currentStroke = null;
+      hasLastPointer = false;
+      ctx.clearRect(0, 0, width, height);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (reducedMotion || rafId !== null) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const spawnRipple = (x, y, isClick) => {
+      if (ripples.length > 28) ripples.shift();
+      if (isClick) {
+        ripples.push({
+          x,
+          y,
+          age: 0,
+          life: 1.65,
+          startR: 6,
+          maxR: 96 + Math.random() * 26,
+          isClick: true,
+          phase: Math.random() * Math.PI * 2,
+        });
+      } else {
+        ripples.push({
+          x,
+          y,
+          age: 0,
+          life: 1.32 + Math.random() * 0.25,
+          startR: 5,
+          maxR: 46 + Math.random() * 22,
+          isClick: false,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    };
+
+    const spawnBloom = (x, y, radius) => {
+      if (blooms.length > 20) blooms.shift();
+      blooms.push({
+        x,
+        y,
+        age: 0,
+        life: 1.15 + Math.random() * 0.35,
+        startR: radius * 0.55,
+        maxR: radius * 2.15,
+      });
+    };
+
+    const addTrailPoint = (x, y, now) => {
+      if (!hasLastPointer) {
+        hasLastPointer = true;
+        lastPointerX = x;
+        lastPointerY = y;
+        lastMoveTime = now;
+        currentStroke = [
+          {
+            x,
+            y,
+            nx: 0,
+            ny: -1,
+            age: 0,
+            life: 1.25,
+            width: 3.4,
+            wavePhase: Math.random() * Math.PI * 2,
+          },
+        ];
+        strokes.push(currentStroke);
+        if (strokes.length > 10) strokes.shift();
+        ensureLoop();
+        return;
+      }
+
+      const dx = x - lastPointerX;
+      const dy = y - lastPointerY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4.5) return;
+
+      const dt = Math.max(8, now - lastMoveTime);
+      const speed = dist / dt; // px per ms
+
+      // Start a fresh ribbon if cursor jumped far or paused briefly
+      if (dist > 150 || dt > 220 || !currentStroke || currentStroke.length === 0) {
+        currentStroke = [];
+        strokes.push(currentStroke);
+        if (strokes.length > 10) strokes.shift();
+      }
+
+      // Normal vector perpendicular to travel direction (used for water-wave undulation)
+      const invDist = 1 / dist;
+      const nx = -dy * invDist;
+      const ny = dx * invDist;
+
+      // Calligraphic brush width: slower glide pools slightly fuller, quick sweep tapers slender
+      const clampedSpeed = Math.min(2.2, speed);
+      const baseWidth = 4.6 - clampedSpeed * 1.15;
+
+      // Interpolate intermediate sample for long single-frame jumps so splines stay silky
+      const steps = dist > 26 ? Math.min(4, Math.ceil(dist / 16)) : 1;
+      for (let i = 1; i <= steps; i++) {
+        const frac = i / steps;
+        const px = lastPointerX + dx * frac;
+        const py = lastPointerY + dy * frac;
+        currentStroke.push({
+          x: px,
+          y: py,
+          nx,
+          ny,
+          age: 0,
+          life: 1.25,
+          width: baseWidth,
+          wavePhase: (now * 0.004) + i * 0.35,
+        });
+      }
+
+      if (currentStroke.length > 72) {
+        currentStroke.splice(0, currentStroke.length - 72);
+      }
+
+      // Organic water ripples spaced naturally along cursor motion
+      distanceSinceRipple += dist;
+      if (distanceSinceRipple >= nextRippleSpacing) {
+        distanceSinceRipple = 0;
+        nextRippleSpacing = 66 + Math.random() * 34;
+        spawnRipple(x, y, false);
+        if (Math.random() < 0.55) {
+          spawnBloom(x, y, 14 + Math.random() * 10);
+        }
+      }
+
+      lastPointerX = x;
+      lastPointerY = y;
+      lastMoveTime = now;
+      ensureLoop();
+    };
+
+    const drawRibbonPass = (points, widthScale, alphaScale, waveAmp, rgb, timeSec) => {
+      if (points.length < 3) return;
+
+      // Build smoothly undulating spine points
+      const raw = new Array(points.length);
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const progress = Math.min(1, p.age / p.life); // 0 -> 1
+        const drift =
+          waveAmp *
+          Math.sin(timeSec * 3.0 + p.wavePhase + i * 0.22) *
+          (0.22 + progress * 1.45);
+        raw[i] = {
+          x: p.x + p.nx * drift,
+          y: p.y + p.ny * drift,
+          progress,
+          width: p.width,
+        };
+      }
+
+      // Chaikin / midpoint smoothing pass so curves are completely silky
+      const spine = [];
+      spine.push(raw[0]);
+      for (let i = 1; i < raw.length - 1; i++) {
+        const prev = raw[i - 1];
+        const curr = raw[i];
+        const next = raw[i + 1];
+        spine.push({
+          x: prev.x * 0.25 + curr.x * 0.5 + next.x * 0.25,
+          y: prev.y * 0.25 + curr.y * 0.5 + next.y * 0.25,
+          progress: curr.progress,
+          width: curr.width,
+        });
+      }
+      spine.push(raw[raw.length - 1]);
+
+      const n = spine.length;
+      if (n < 3) return;
+
+      // Compute smooth ribbon half-widths & perpendicular normals at each spine vertex
+      const leftX = new Float32Array(n);
+      const leftY = new Float32Array(n);
+      const rightX = new Float32Array(n);
+      const rightY = new Float32Array(n);
+
+      let peakLifeFade = 0;
+      for (let i = 0; i < n; i++) {
+        const p = spine[i];
+        const prev = spine[Math.max(0, i - 1)];
+        const next = spine[Math.min(n - 1, i + 1)];
+        let tx = next.x - prev.x;
+        let ty = next.y - prev.y;
+        const len = Math.hypot(tx, ty) || 1;
+        tx /= len;
+        ty /= len;
+        const nx = -ty;
+        const ny = tx;
+
+        const lifeFade = Math.pow(Math.max(0, 1 - p.progress), 1.55);
+        if (lifeFade > peakLifeFade) peakLifeFade = lifeFade;
+
+        const posRatio = i / (n - 1); // 0 at tail, 1 at brush head
+        const tailTaper = Math.sin(Math.min(1, posRatio * 1.65) * (Math.PI * 0.5));
+        const headTaper = Math.pow(Math.sin(Math.min(1, (1 - posRatio) * 3.8 + 0.14) * (Math.PI * 0.5)), 0.75);
+        const taper = tailTaper * headTaper;
+
+        // Ink diffuses slightly softer as it ages in water/paper
+        const diffusion = 1 + p.progress * (widthScale > 2 ? 0.55 : 0.18);
+        const halfW = Math.max(0.2, p.width * widthScale * 0.5 * taper * lifeFade * diffusion);
+
+        leftX[i] = p.x + nx * halfW;
+        leftY[i] = p.y + ny * halfW;
+        rightX[i] = p.x - nx * halfW;
+        rightY[i] = p.y - ny * halfW;
+      }
+
+      const maxAlpha = alphaScale * peakLifeFade;
+      if (maxAlpha <= 0.002) return;
+
+      // Single continuous closed polygon fill = ZERO joint seam or bead overlap!
+      const tail = spine[0];
+      const head = spine[n - 1];
+      const span = Math.hypot(head.x - tail.x, head.y - tail.y);
+      let fillStyle;
+      if (span > 4) {
+        const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+        grad.addColorStop(0, rgba(rgb, 0));
+        grad.addColorStop(0.28, rgba(rgb, maxAlpha * 0.42));
+        grad.addColorStop(0.72, rgba(rgb, maxAlpha));
+        grad.addColorStop(1, rgba(rgb, maxAlpha * 0.68));
+        fillStyle = grad;
+      } else {
+        fillStyle = rgba(rgb, maxAlpha * 0.5);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(leftX[0], leftY[0]);
+      for (let i = 1; i < n - 1; i++) {
+        const mx = (leftX[i] + leftX[i + 1]) * 0.5;
+        const my = (leftY[i] + leftY[i + 1]) * 0.5;
+        ctx.quadraticCurveTo(leftX[i], leftY[i], mx, my);
+      }
+      ctx.lineTo(leftX[n - 1], leftY[n - 1]);
+      ctx.quadraticCurveTo(head.x, head.y, rightX[n - 1], rightY[n - 1]);
+      for (let i = n - 2; i >= 1; i--) {
+        const mx = (rightX[i] + rightX[i - 1]) * 0.5;
+        const my = (rightY[i] + rightY[i - 1]) * 0.5;
+        ctx.quadraticCurveTo(rightX[i], rightY[i], mx, my);
+      }
+      ctx.lineTo(rightX[0], rightY[0]);
+      ctx.closePath();
+
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+    };
+
+    const drawBlooms = () => {
+      for (let i = 0; i < blooms.length; i++) {
+        const b = blooms[i];
+        const t = b.age / b.life;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r = b.startR + (b.maxR - b.startR) * ease;
+        const fade = Math.sin(Math.min(1, t) * Math.PI) * Math.pow(1 - t, 0.6);
+        const alpha = palette.washAlpha * fade;
+        if (alpha <= 0.0015) continue;
+
+        const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        grad.addColorStop(0, rgba(palette.mist, alpha));
+        grad.addColorStop(0.55, rgba(palette.mist, alpha * 0.45));
+        grad.addColorStop(1, rgba(palette.mist, 0));
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const drawRipples = () => {
+      for (let i = 0; i < ripples.length; i++) {
+        const rp = ripples[i];
+        const t = Math.min(1, rp.age / rp.life);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        const r = rp.startR + (rp.maxR - rp.startR) * easeOut;
+
+        // Soft bell-in, graceful exponential decay
+        const fadeIn = Math.min(1, t * 7.5);
+        const fadeOut = Math.pow(1 - t, 1.55);
+        const fade = fadeIn * fadeOut;
+        if (fade <= 0.002) continue;
+
+        // 1. Subtle water-wash aura inside the ripple
+        const washAlpha = (rp.isClick ? palette.washAlpha * 1.35 : palette.washAlpha * 0.72) * fade;
+        const washGrad = ctx.createRadialGradient(rp.x, rp.y, r * 0.35, rp.x, rp.y, r * 1.08);
+        washGrad.addColorStop(0, rgba(palette.mist, 0));
+        washGrad.addColorStop(0.75, rgba(palette.mist, washAlpha));
+        washGrad.addColorStop(1, rgba(palette.mist, 0));
+        ctx.fillStyle = washGrad;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, r * 1.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Primary expanding concentric ink-water ring
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = rgba(palette.ink, palette.rippleAlpha * (rp.isClick ? 1.15 : 0.92) * fade);
+        ctx.lineWidth = (rp.isClick ? 1.35 : 1.05) * (1 - t * 0.45);
+        ctx.stroke();
+
+        // 3. Delayed inner harmonic echo ring
+        if (t > 0.11) {
+          const t2 = Math.min(1, (t - 0.11) / 0.89);
+          const ease2 = 1 - Math.pow(1 - t2, 2.8);
+          const r2 = rp.startR * 0.7 + (rp.maxR * 0.68 - rp.startR * 0.7) * ease2;
+          const fade2 = Math.min(1, t2 * 6) * Math.pow(1 - t2, 1.55);
+
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, r2, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(palette.mist, palette.rippleAlpha * 0.65 * fade2);
+          ctx.lineWidth = 0.85 * (1 - t2 * 0.4);
+          ctx.stroke();
+        }
+
+        // 4. On click: faint vermilion whisper ring (朱砂微韵)
+        if (rp.isClick && t > 0.05) {
+          const tv = Math.min(1, (t - 0.05) / 0.92);
+          const easeV = 1 - Math.pow(1 - tv, 3);
+          const rv = rp.startR * 0.85 + (rp.maxR * 0.84 - rp.startR * 0.85) * easeV;
+          const fadeV = Math.min(1, tv * 7) * Math.pow(1 - tv, 1.85);
+
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rv, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(palette.vermilion, palette.vermilionAlpha * fadeV);
+          ctx.lineWidth = 1.05 * (1 - tv * 0.45);
+          ctx.stroke();
+        }
+      }
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const timeSec = now * 0.001;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Age & prune blooms
+      for (let i = blooms.length - 1; i >= 0; i--) {
+        blooms[i].age += dt;
+        if (blooms[i].age >= blooms[i].life) {
+          blooms.splice(i, 1);
+        }
+      }
+
+      // Age & prune strokes
+      for (let s = strokes.length - 1; s >= 0; s--) {
+        const stroke = strokes[s];
+        for (let i = stroke.length - 1; i >= 0; i--) {
+          stroke[i].age += dt;
+          if (stroke[i].age >= stroke[i].life) {
+            stroke.splice(i, 1);
+          }
+        }
+        if (stroke.length === 0) {
+          if (currentStroke === stroke) currentStroke = null;
+          strokes.splice(s, 1);
+        }
+      }
+
+      // Age & prune ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].age += dt;
+        if (ripples[i].age >= ripples[i].life) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      // Render back-to-front: misty blooms -> flowing ink ribbons -> concentric water ripples
+      drawBlooms();
+
+      for (let s = 0; s < strokes.length; s++) {
+        const stroke = strokes[s];
+        if (stroke.length < 2) continue;
+        // Pass 1: Soft outer sumi-ink wash halo
+        drawRibbonPass(stroke, 3.6, palette.haloAlpha, 4.2, palette.mist, timeSec);
+        // Pass 2: Flowing mid water-wave ribbon
+        drawRibbonPass(stroke, 1.45, palette.ribbonAlpha, 2.8, palette.ink, timeSec + 0.7);
+        // Pass 3: Delicate inner calligraphic silk filament
+        drawRibbonPass(stroke, 0.42, palette.coreAlpha, 1.35, palette.ink, timeSec + 1.4);
+      }
+
+      drawRipples();
+
+      // Auto-pause loop when idle (zero wasted CPU)
+      if (strokes.length > 0 || ripples.length > 0 || blooms.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    // Event listeners (mouse-safe, touch-safe, synthetic-mousemove compatible)
+    const onTouchStart = () => {
+      lastTouchTime = performance.now();
+    };
+
+    const onMouseMove = (e) => {
+      if (reducedMotion) return;
+      const now = performance.now();
+      // Ignore synthetic mousemove fired by mobile touch gestures
+      if (now - lastTouchTime < 700) return;
+      addTrailPoint(e.clientX, e.clientY, now);
+    };
+
+    const onPointerDown = (e) => {
+      if (reducedMotion) return;
+      // Only primary button or touch tap
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      spawnRipple(e.clientX, e.clientY, true);
+      spawnBloom(e.clientX, e.clientY, 18);
+      ensureLoop();
+    };
+
+    const onMouseLeave = () => {
+      currentStroke = null;
+      hasLastPointer = false;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearAll();
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('mouseleave', onMouseLeave, { passive: true });
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Sync palette immediately when light/dark theme toggles
+    const themeObserver = new MutationObserver(() => {
+      palette = getPalette();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    // Respect dynamic prefers-reduced-motion changes
+    const handleMotionChange = (e) => {
+      reducedMotion = e.matches;
+      if (reducedMotion) clearAll();
+    };
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', handleMotionChange);
+    }
+  })();
+</script>
+
+<style>
+  .ink-wave-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ink-wave-canvas {
+      display: none;
+    }
+  }
+</style>
