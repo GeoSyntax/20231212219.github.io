@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "坤舆格物轩 — GeoSyntax 的东方水墨个人博客",
+  "description": "坤舆格物轩 — GeoSyntax 的海岸线 · 像素铁道与 AI 工程随笔",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -11,6 +11,15 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/fusion-pixel-12px-proportional-sc": "^5.3.1",
+    "@fontsource/silkscreen": "^5.3.1",
     "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
   }
 }

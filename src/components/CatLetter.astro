@@ -1,0 +1,88 @@
+---
+import Pixel from './Pixel.astro';
+---
+<dialog id="letter" aria-labelledby="letter-title">
+  <div class="envelope">
+    <header><span>海风站 · 值班室</span><strong>KY000</strong>
+      <form method="dialog"><button aria-label="收起信件" autofocus><Pixel name="close" size={17}/></button></form>
+    </header>
+    <div class="note">
+      <img src="/rail/orange.svg" loading="lazy" width="144" height="114" alt="戴着铁路帽的橘猫抱着信封"/>
+      <h2 id="letter-title">给靠窗的旅客</h2>
+      <div id="keep-riding">
+        <p>喵，我叫橘子。在海风站，白天负责晒太阳，晚上负责数车灯。</p>
+        <p>我还替你保管着一张特别的车票。<strong id="distance"></strong>，就来找我领吧。</p>
+        <a class="pixel-btn" id="continue-trip" href="/posts/">替我选下一站 <Pixel name="arrow" size={16} /></a>
+      </div>
+      <div id="arrived" hidden data-no="0" data-station="环岛线" data-title="谢谢你陪我坐完这一圈。下次来，还给你留个靠窗的座。">
+        <p>今天的末班车已经开走了。检票的时候，我发现有个人把沿途的风景都装进了口袋。</p>
+        <p>放心，你的车票我没收走。还多放了一张，编号是 <strong>KY000</strong>。下次来，靠窗的位置还给你留着。</p>
+        <button class="pixel-btn" id="save-pass"><Pixel name="ticket" size={18} />保存环岛通票</button>
+      </div>
+      <div class="sign">值班站长　橘子</div>
+    </div>
+  </div>
+</dialog>
+<script>
+  import { stamps } from '../utils/rail';
+  import { saveTicket } from '../utils/saveTicket';
+
+  const letter = document.querySelector<HTMLDialogElement>('#letter')!;
+  const opener = document.getElementById('letter-open')!;
+  const save = document.querySelector<HTMLButtonElement>('#save-pass')!;
+  const pass = document.getElementById('arrived')!;
+  const next = document.querySelector<HTMLAnchorElement>('#continue-trip')!;
+  const stops = [...document.querySelectorAll<HTMLElement>('.slot[data-stamp]')].map(el => el.dataset.stamp!);
+
+  function route() {
+    const read = stamps();
+    const unread = stops.filter(id => !read.has(id));
+    const remaining = Math.max(0, Math.min(7,stops.length) - (stops.length-unread.length));
+    opener.classList.toggle('delivered',remaining === 0);
+    document.getElementById('distance')!.textContent = '再收集 ' + remaining + ' 枚不同的站章';
+    pass.hidden = remaining > 0;
+    document.getElementById('keep-riding')!.hidden = !pass.hidden;
+    if (unread.length) next.href = '/posts/?station=' + encodeURIComponent(unread[0]);
+  }
+  opener.addEventListener('click', () => {
+    route();
+    letter.showModal();
+  });
+  letter.addEventListener('click',e => { if (e.target === letter) letter.close(); });
+  save.addEventListener('click', () => {
+    const now = new Date();
+    pass.dataset.date = [now.getFullYear(),now.getMonth()+1,now.getDate()].map(n => String(n).padStart(2,'0')).join('.');
+    saveTicket(pass,save);
+  });
+  addEventListener('pageshow',route);
+  addEventListener('storage',route);
+  route();
+</script>
+<style>
+  dialog { margin:auto; color:var(--navy); width:min(430px,92vw); max-height:92dvh; border:none; background:none; padding:0 0 6px; }
+  dialog::backdrop { background:#071833a6; backdrop-filter:blur(4px); }
+  .envelope {
+    position:relative; padding:9px; border:3px solid var(--navy); box-shadow:0 5px var(--navy); border-radius:6px;
+    background:repeating-linear-gradient(135deg,#cb5343 0 12px,#fff7de 12px 24px,#356687 24px 36px,#fff7de 36px 48px);
+    animation:unseal .35s ease-out;
+  }
+  header { padding:10px 12px 10px 18px; display:flex; align-items:center; gap:12px; font:18px var(--pixel); border-bottom:1px dashed #aa9f87; background:#fff8e1; }
+  header strong { margin-left:auto; font:16px var(--arcade); color:#b0341a; }
+  header button { display:grid; place-items:center; width:36px; height:36px; background:transparent; border:1px solid #c2b898; border-radius:3px; cursor:pointer; }
+  .note { padding:14px 7% 22px; background:#fff8e1; }
+  img { display:block; width:120px; height:auto; margin:0 auto; border:2px solid var(--navy); transform:rotate(-3deg); image-rendering:pixelated; }
+  h2 { font:clamp(22px,5vw,30px)/1.5 var(--pixel); color:var(--navy); margin:9px 0; text-align:center; }
+  p { font-size:16px; line-height:1.85; margin:0 0 14px; }
+  p strong { color:#a7331b; }
+  .sign { text-align:right; margin-top:20px; font:18px var(--pixel); }
+  @keyframes unseal { from { opacity:0; transform:translateY(24px) rotate(-3deg); } }
+  @media(max-width:380px) {
+    header { padding:6px 9px; font-size:15px; gap:6px; }
+    header strong { font-size:13px; }
+  }
+  @media(max-height:650px) {
+    .note { padding-top:10px; }
+    img { width:84px; }
+    p { font-size:14px; line-height:1.7; }
+  }
+</style>

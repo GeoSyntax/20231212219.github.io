@@ -1,0 +1,615 @@
+---
+const steps = [
+  {
+    id: 'gate',
+    no: '01',
+    label: '准入闸门',
+    code: 'ADMISSION',
+    detailTitle: '先问一句：现在还有余量吗？',
+    detail:
+      '请求进入推理集群之前，网关要同时算清速率、并发与预算。放行得太慷慨会把后面的队列塞满；放行得太保守，又白白浪费每一张显卡。',
+    link: '/posts/gateway-queue-timeout/',
+    linkLabel: '读《网关放行之后》',
+  },
+  {
+    id: 'affinity',
+    no: '02',
+    label: '实例亲和',
+    code: 'AFFINITY',
+    detailTitle: '让同一个会话，回到同一台实例。',
+    detail:
+      '如果每次请求都被随机丢给不同机器，别人刚替你算好的前缀就白费了。实例亲和不是玄学，它是在调度层替上下文留一条熟悉的路。',
+    link: '/posts/gateway-queue-timeout/',
+    linkLabel: '看路由怎样保留上下文',
+  },
+  {
+    id: 'cache',
+    no: '03',
+    label: 'KV Cache',
+    code: 'CACHE',
+    detailTitle: '被命中的前缀，不必重新认识你一次。',
+    detail:
+      '缓存命中率影响的不只是账单，还有首 token 抵达的时间。把缓存当黑盒，就只能看到“今天有点慢”；把它摊开，才会看见每毫秒的去向。',
+    link: '/posts/sqlite-hybrid-rag-kb/',
+    linkLabel: '顺路看看本地 RAG 的索引',
+  },
+  {
+    id: 'queue',
+    no: '04',
+    label: '排队与超时',
+    code: 'QUEUE',
+    detailTitle: '放行之后还要排多久？',
+    detail:
+      '真正让人困惑的，往往是“已经过了网关，却在模型前面等了很久”。把准入、接单、生成拆成三个计时器，超时才终于从果变成一个可以定位的因。',
+    link: '/posts/gateway-queue-timeout/',
+    linkLabel: '展开这次排障手记',
+  },
+  {
+    id: 'stream',
+    no: '05',
+    label: '流式回声',
+    code: 'STREAM',
+    detailTitle: '回包快了，也要问一句：它诚实吗？',
+    detail:
+      '首包、节拍、随机熵，都是模型的指纹。给中转层做一次只是轻轻敲一下的探针，就能分辨对面到底是原本那只模型，还是一杯悄悄兑了水的回声。',
+    link: '/posts/model-proxy-entropy-probe/',
+    linkLabel: '读《怎么辨别一只“掺水”的模型》',
+  },
+];
+
+const defaultIndex = 3;
+---
+
+<section class="signal-section" id="field-station" aria-labelledby="signal-title">
+  <div class="container">
+    <div class="signal-shell">
+      <svg class="signal-contours" viewBox="0 0 900 520" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1">
+          <ellipse cx="690" cy="90" rx="310" ry="200" />
+          <ellipse cx="690" cy="90" rx="250" ry="156" />
+          <ellipse cx="690" cy="90" rx="190" ry="112" />
+          <ellipse cx="690" cy="90" rx="130" ry="70" />
+          <path d="M-30 420 C 120 340, 250 470, 410 390 C 540 326, 690 410, 940 300" />
+          <path d="M-30 462 C 140 380, 270 508, 440 430 C 570 372, 720 446, 960 344" />
+          <path d="M-30 504 C 160 424, 290 546, 470 470 C 600 414, 750 480, 980 388" />
+        </g>
+      </svg>
+
+      <header class="signal-head">
+        <div class="signal-head__main">
+          <span class="signal-kicker">06 / 格物台</span>
+          <h2 id="signal-title">请求走到哪了？</h2>
+          <p>
+            点一下沿途的节点，看看从放行请求到吐出第一个字，中间还要等什么。
+          </p>
+        </div>
+        <div class="signal-status" aria-hidden="true">
+          <span class="signal-status__dot"></span>
+          <span>TRACE #0042</span>
+          <span class="signal-status__sep">/</span>
+          <span id="signal-status-label">QUEUE</span>
+        </div>
+      </header>
+
+      <div class="signal-machine">
+        <div class="signal-track" aria-hidden="true">
+          <span class="signal-rail"></span>
+          <span class="signal-packet signal-packet--1"></span>
+          <span class="signal-packet signal-packet--2"></span>
+          <span class="signal-packet signal-packet--3"></span>
+          <span class="signal-packet signal-packet--4"></span>
+        </div>
+
+        <div class="signal-nodes" role="tablist" aria-label="推理链路节点">
+          {steps.map((step, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`signal-tab-${step.id}`}
+              class:list={['signal-node', { 'is-active': index === defaultIndex }]}
+              data-step={index}
+              data-code={step.code}
+              aria-selected={index === defaultIndex ? 'true' : 'false'}
+              aria-controls="signal-panel"
+              tabindex={index === defaultIndex ? 0 : -1}
+            >
+              <span class="signal-node__no">{step.no}</span>
+              <span class="signal-node__label">{step.label}</span>
+              <span class="signal-node__code">{step.code}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="signal-panel" id="signal-panel" role="tabpanel" aria-live="polite" aria-labelledby="signal-tab-queue">
+        {steps.map((step, index) => (
+          <div
+            class:list={['signal-detail', { 'is-active': index === defaultIndex }]}
+            data-detail={index}
+            hidden={index !== defaultIndex}
+          >
+            <div class="signal-detail__copy">
+              <span class="signal-detail__code">{step.no} / {step.code}</span>
+              <h3>{step.detailTitle}</h3>
+              <p>{step.detail}</p>
+            </div>
+            <a href={step.link} class="signal-detail__link">
+              <span>{step.linkLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('.signal-shell');
+    if (!root) return;
+
+    const buttons = Array.from(root.querySelectorAll('.signal-node'));
+    const details = Array.from(root.querySelectorAll('.signal-detail'));
+    const statusLabel = root.querySelector('#signal-status-label');
+    const panel = root.querySelector('#signal-panel');
+
+    if (!buttons.length || !details.length) return;
+
+    const activate = (index, moveFocus = false) => {
+      buttons.forEach((btn, i) => {
+        const selected = i === index;
+        btn.classList.toggle('is-active', selected);
+        btn.setAttribute('aria-selected', String(selected));
+        btn.setAttribute('tabindex', selected ? '0' : '-1');
+        if (selected && moveFocus) btn.focus();
+      });
+
+      details.forEach((detail, i) => {
+        const selected = i === index;
+        detail.hidden = !selected;
+        detail.classList.toggle('is-active', selected);
+      });
+
+      if (statusLabel) statusLabel.textContent = buttons[index]?.dataset.code || '';
+      if (panel) panel.setAttribute('aria-labelledby', buttons[index]?.id || '');
+    };
+
+    buttons.forEach((btn, index) => {
+      btn.addEventListener('click', () => activate(index));
+      btn.addEventListener('keydown', (event) => {
+        const key = event.key;
+        let next = index;
+        if (key === 'ArrowRight' || key === 'ArrowDown') next = (index + 1) % buttons.length;
+        else if (key === 'ArrowLeft' || key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+        else if (key === 'Home') next = 0;
+        else if (key === 'End') next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        activate(next, true);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .signal-section .container { padding-inline: 10px; }
+  .signal-section {
+    padding: 0 0 18px;
+    scroll-margin-top: 92px;
+  }
+
+  .signal-shell {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(26px, 4.2vw, 48px);
+    border-radius: 6px;
+    background:
+      radial-gradient(circle at 86% 4%, rgba(233, 180, 93, 0.14), transparent 36%),
+      radial-gradient(circle at 8% 100%, rgba(124, 195, 165, 0.1), transparent 42%),
+      #121e21;
+    border: 1px solid rgba(241, 232, 214, 0.14);
+    color: #f2ead9;
+    box-shadow: 0 28px 70px rgba(16, 14, 10, 0.22);
+  }
+
+  :global(html[data-theme='dark']) .signal-shell {
+    background:
+      radial-gradient(circle at 86% 4%, rgba(233, 180, 93, 0.13), transparent 36%),
+      radial-gradient(circle at 8% 100%, rgba(124, 195, 165, 0.09), transparent 42%),
+      #0b1518;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+  }
+
+  .signal-contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    color: rgba(240, 218, 176, 0.15);
+    pointer-events: none;
+  }
+
+  .signal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 26px;
+  }
+
+  .signal-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: #ddb979;
+  }
+
+  .signal-kicker::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: #e9b45d;
+  }
+
+  .signal-head h2 {
+    margin-top: 12px;
+    font-family: var(--pixel);
+    font-size: clamp(2rem, 4.3vw, 3.3rem);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    color: #f7f0e0;
+  }
+
+  .signal-head p {
+    margin-top: 14px;
+    max-width: 620px;
+    font-size: 0.93rem;
+    line-height: 1.85;
+    color: rgba(242, 234, 217, 0.72);
+  }
+
+  .signal-status {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(241, 232, 214, 0.16);
+    background: rgba(241, 232, 214, 0.045);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: rgba(242, 234, 217, 0.7);
+    white-space: nowrap;
+  }
+
+  .signal-status__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7cc3a5;
+    box-shadow: 0 0 0 4px rgba(124, 195, 165, 0.13);
+  }
+
+  .signal-status__sep {
+    opacity: 0.4;
+  }
+
+  #signal-status-label {
+    color: #f0c273;
+  }
+
+  .signal-machine {
+    position: relative;
+    margin-top: clamp(32px, 5vw, 54px);
+    padding-bottom: 14px;
+  }
+
+  .signal-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15px;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .signal-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(233, 180, 93, 0.2), rgba(233, 180, 93, 0.7), rgba(233, 180, 93, 0.25));
+  }
+
+  .signal-rail::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(240, 198, 121, 0.34) 0 2px,
+      transparent 2px 28px
+    );
+    opacity: 0.65;
+  }
+
+  .signal-packet {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: #f3c36d;
+    box-shadow: 0 0 14px rgba(243, 195, 109, 0.85);
+    animation: packetFlow 6.2s linear infinite;
+  }
+
+  .signal-packet--1 {
+    animation-delay: -0.4s;
+  }
+
+  .signal-packet--2 {
+    animation-delay: -2s;
+  }
+
+  .signal-packet--3 {
+    animation-delay: -3.6s;
+  }
+
+  .signal-packet--4 {
+    animation-delay: -5.1s;
+  }
+
+  .signal-nodes {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .signal-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 0 10px 0 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: rgba(242, 234, 217, 0.58);
+    cursor: pointer;
+    transition: color 0.22s ease;
+  }
+
+  .signal-node:hover {
+    color: rgba(247, 240, 224, 0.9);
+  }
+
+  .signal-node__no {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    border: 1px solid rgba(241, 232, 214, 0.24);
+    background: #121e21;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: rgba(242, 234, 217, 0.7);
+    transition: all 0.24s ease;
+  }
+
+  .signal-node__label {
+    margin-top: 11px;
+    font-family: var(--pixel);
+    font-size: 1.06rem;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+  }
+
+  .signal-node__code {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: rgba(242, 234, 217, 0.38);
+  }
+
+  .signal-node.is-active {
+    color: #fff8ea;
+  }
+
+  .signal-node.is-active .signal-node__no {
+    border-color: #e9b45d;
+    background: #e9b45d;
+    color: #172327;
+    box-shadow: 0 0 0 5px rgba(233, 180, 93, 0.14), 0 0 22px rgba(233, 180, 93, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .signal-node.is-active .signal-node__code {
+    color: #f0c273;
+  }
+
+  .signal-panel {
+    margin-top: clamp(26px, 3.6vw, 40px);
+  }
+
+  .signal-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 28px;
+    padding: clamp(20px, 2.6vw, 28px);
+    border-radius: 5px;
+    border: 1px solid rgba(241, 232, 214, 0.13);
+    background: rgba(245, 236, 219, 0.055);
+    backdrop-filter: blur(8px);
+    animation: detailIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .signal-detail[hidden] {
+    display: none;
+  }
+
+  .signal-detail__code {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: #e9b45d;
+  }
+
+  .signal-detail h3 {
+    margin-top: 9px;
+    font-family: var(--pixel);
+    font-size: clamp(1.28rem, 2.2vw, 1.62rem);
+    line-height: 1.34;
+    color: #faf3e5;
+  }
+
+  .signal-detail p {
+    margin-top: 10px;
+    max-width: 720px;
+    font-size: 0.91rem;
+    line-height: 1.86;
+    color: rgba(242, 234, 217, 0.75);
+  }
+
+  .signal-detail__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 10px 15px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(233, 180, 93, 0.45);
+    background: rgba(233, 180, 93, 0.1);
+    color: #f1c57a;
+    font-size: 0.79rem;
+    white-space: nowrap;
+    transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  }
+
+  .signal-detail__link:hover {
+    background: #e9b45d;
+    color: #172327;
+    transform: translateY(-2px);
+  }
+
+  @keyframes packetFlow {
+    0% {
+      left: 1%;
+      opacity: 0;
+    }
+    7% {
+      opacity: 1;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      left: 98%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes detailIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .signal-section {
+      padding: 0 0 10px;
+    }
+
+    .signal-shell {
+      border-radius: 5px;
+      padding: 24px 20px;
+    }
+
+    .signal-head {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .signal-status {
+      order: -1;
+    }
+
+    .signal-track {
+      display: none;
+    }
+
+    .signal-machine {
+      margin-top: 24px;
+    }
+
+    .signal-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .signal-node {
+      flex-direction: row;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px 5px 6px;
+      border: 1px solid rgba(241, 232, 214, 0.16);
+      border-radius: var(--radius-pill);
+      background: rgba(241, 232, 214, 0.045);
+    }
+
+    .signal-node__no {
+      width: 24px;
+      height: 24px;
+      font-size: 0.55rem;
+    }
+
+    .signal-node__label {
+      margin-top: 0;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .signal-node__code {
+      display: none;
+    }
+
+    .signal-node.is-active {
+      border-color: rgba(233, 180, 93, 0.6);
+      background: rgba(233, 180, 93, 0.11);
+    }
+
+    .signal-detail {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 18px;
+      padding: 18px 16px;
+    }
+
+    .signal-detail__link {
+      justify-self: start;
+    }
+  }
+</style>

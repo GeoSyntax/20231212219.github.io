@@ -1,0 +1,139 @@
+---
+import Pixel from './Pixel.astro';
+---
+<div class="radio">
+  <button class="pixel-btn pale radio-toggle" popovertarget="tuner" aria-label="站台电台" title="站台电台">
+    <Pixel name="radio" size={24} color="#ff7855" light="#293951" />
+    <span>站台电台</span>
+    <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+  <section id="tuner" popover aria-label="站台电台播放器">
+    <div class="panel">
+      <div class="dial"><span>FM 06.7</span><span class="track" aria-live="polite">海风慢车</span></div>
+      <div class="controls">
+        <button id="radio-play" type="button" aria-label="播放">
+          <span class="start"><Pixel name="play" size={19} /></span>
+          <span class="pause">Ⅱ</span>
+        </button>
+        <button id="radio-next" type="button" aria-label="换台" title="换台"><Pixel name="arrow" /></button>
+        <input type="range" min="0" max="100" value="44" aria-label="电台音量" />
+      </div>
+      <small>原创旋律 · 海浪声 · 耳机收听更佳</small>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Two small original loops. Schedule the notes against the audio clock, without network requests.
+  const tunes = [
+    { name: '海风慢车', beat: .37, bass: [50, 47, 43, 45],
+      notes: [66,69,73,0,71,69,66,0, 62,66,69,0,0,73,71,0, 67,0,66,62,59,0,62,66, 64,0,69,0,64,62,0,0] },
+    { name: '灯塔来信', beat: .46, bass: [48, 45, 41, 43],
+      notes: [76,74,0,72,0,67,64,0, 69,0,72,76,0,74,72,0, 65,0,69,0,72,71,69,0, 67,62,0,0,67,0,71,0] },
+  ];
+  const root = document.querySelector<HTMLElement>('.radio')!;
+  const play = document.querySelector<HTMLButtonElement>('#radio-play')!;
+  const level = root.querySelector('input')!;
+  let audio: AudioContext, out: GainNode;
+  let tune = 0, step = 0, next = 0, timer = 0;
+  function voice(midi: number, start: number, duration: number, volume: number, type: OscillatorType) {
+    const osc = audio.createOscillator();
+    osc.type = type;
+    osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    const volumeNode = audio.createGain();
+    volumeNode.gain.setValueAtTime(0, start);
+    volumeNode.gain.linearRampToValueAtTime(volume, start + .022);
+    volumeNode.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    osc.connect(volumeNode).connect(out);
+    osc.start(start);
+    osc.stop(start + duration + .01);
+  }
+  function schedule() {
+    const { bass, notes, beat } = tunes[tune];
+    // Avoid replaying a queue of old notes after a suspended tab wakes.
+    if (next < audio.currentTime) next = audio.currentTime + .04;
+    while (next < audio.currentTime + .14) {
+      const note = notes[step % notes.length];
+      if (note) {
+        voice(note, next, 1.3, .15, 'triangle');
+        voice(note + 12, next + .008, .65, .045, 'sine');
+        voice(note, next + beat * 1.5, .72, .034, 'sine');
+      }
+      const low = bass[Math.floor((step % notes.length) / 8)];
+      if (step % 4 === 0) voice(low, next, beat * 6, .15, 'sine');
+      if (step % 4 === 2) voice(low + 7, next, beat * 3, .058, 'sine');
+      next += beat;
+      step++;
+    }
+  }
+  function setup() {
+    audio = new AudioContext();
+    out = audio.createGain();
+    out.gain.value = Number(level.value) / 100;
+    out.connect(audio.destination);
+    const waves = audio.createBufferSource();
+    waves.buffer = audio.createBuffer(1, audio.sampleRate * 6, audio.sampleRate);
+    const data = waves.buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() - .5) * (.065 - .05 * Math.cos(i / data.length * Math.PI * 2));
+    }
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1150;
+    waves.connect(filter).connect(out);
+    waves.loop = true;
+    waves.start();
+  }
+  play.addEventListener('click', async () => {
+    if (!audio) setup();
+    if (timer) {
+      clearInterval(timer);
+      timer = 0;
+      await audio.suspend();
+    } else {
+      await audio.resume();
+      schedule();
+      timer = window.setInterval(schedule, 60);
+    }
+    root.classList.toggle('playing', !!timer);
+    play.setAttribute('aria-label', timer ? '暂停' : '播放');
+  });
+  root.querySelector('#radio-next')!.addEventListener('click', () => {
+    tune = (tune + 1) % tunes.length;
+    step = 0;
+    root.querySelector('.track')!.textContent = tunes[tune].name;
+  });
+  level.addEventListener('input', () => {
+    if (audio) out.gain.setTargetAtTime(Number(level.value) / 100, audio.currentTime, .025);
+  });
+</script>
+
+<style>
+  .radio-toggle { gap:10px; }
+  .levels { display:flex; gap:2px; align-items:center; }
+  i { width:3px; height:7px; background:var(--navy); }
+  i:nth-child(2) { height:15px; animation-delay:-.4s; }
+  i:nth-child(3) { height:11px; animation-delay:-.2s; }
+  .playing i { animation: beat .7s steps(4) infinite alternate; }
+  @keyframes beat { to { transform:scaleY(.45); } }
+  .playing .radio-toggle { --key-bg:#ffda75; --key-shadow:#e8a340; }
+  #tuner {
+    position:fixed; inset:auto clamp(16px,3.2vw,54px) calc(clamp(23px,4vh,46px) + 62px) auto;
+    width:min(260px,calc(100vw - 32px)); padding:0; margin:0; background:#fff5d7; color:var(--navy);
+    border:3px solid var(--navy); border-radius:6px; box-shadow:0 5px 0 var(--navy);
+  }
+  .panel { padding:13px; }
+  .dial { display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#b7d8bb; border:2px solid var(--navy); font: 16px var(--arcade); }
+  .track { font:18px var(--pixel); }
+  .controls { display:flex; gap:8px; margin:12px 0 7px; align-items:center; }
+  .controls button { display:grid; place-items:center; border:2px solid; width:40px; height:36px; background:#ffcc56; box-shadow:0 2px 0; cursor:pointer; font-weight:bold; line-height:1; }
+  .controls button:active { translate:0 2px; box-shadow:none; }
+  .controls input { flex:1; min-width:0; accent-color:#df5035; margin-left:5px; cursor:pointer; }
+  .pause,.playing .start { display:none; }
+  .playing .pause { display:inline; }
+  small { font-size:12px; }
+  @media(max-width:600px) {
+    .radio-toggle { font-size:13px; padding:6px 10px 9px; gap:6px; }
+    .levels { display:none; }
+  }
+</style>

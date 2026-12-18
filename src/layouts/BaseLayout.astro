@@ -1,26 +1,27 @@
 ---
 import '../styles/global.css';
-import InkWaveCanvas from '../components/InkWaveCanvas.astro';
-import InkPlumCanvas from '../components/InkPlumCanvas.astro';
+import '../styles/rail.css';
+import '@fontsource-variable/noto-serif-sc/index.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '@fontsource/fusion-pixel-12px-proportional-sc/400.css';
+import '@fontsource/silkscreen/latin-400.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
+import InkPlumCanvas from '../components/InkPlumCanvas.astro';
 
-interface Props {
-  title?: string;
-  description?: string;
-  showProgress?: boolean;
-}
-
+interface Props { title?: string; description?: string; showProgress?: boolean }
 const {
-  title = '坤舆格物轩 · GeoSyntax',
-  description = '折腾 AI 网关与推理调度，也拿 AI 造些趁手的小玩意。GeoSyntax 的个人随笔与开源小站。',
+  title = '坤舆格物轩 · GeoSyntax 的海岸线',
+  description = 'GeoSyntax 的个人博客。从地理信息出发，写网络、Cloudflare 加速、AI 网关和手边的小工具。',
   showProgress = false,
 } = Astro.props;
-
+const isHome = Astro.url.pathname === '/';
+const isNotFound = ['/404/', '/404', '/404.html'].includes(Astro.url.pathname);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
-
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
   <head>
@@ -29,137 +30,56 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="GeoSyntax" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta name="referrer" content="no-referrer" />
+    {isNotFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" type="image/svg+xml" href="/rail/train.svg" />
+    <link rel="alternate" type="application/rss+xml" title="坤舆格物轩" href="/rss.xml" />
+    <meta property="og:type" content={showProgress ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!isNotFound && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content="坤舆格物轩" />
-
-    <!-- Fonts: Noto Serif SC + Noto Sans SC + JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Prevent theme FOUC before first paint -->
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={new URL('/rail/share.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fff9e9" />
     <script is:inline>
       (() => {
-        try {
-          const param = new URLSearchParams(window.location.search).get('theme');
-          if (param === 'dark' || param === 'light') {
-            document.documentElement.setAttribute('data-theme', param);
-            return;
-          }
-          const saved = localStorage.getItem('kunyu-theme');
-          if (saved === 'dark' || saved === 'light') {
-            document.documentElement.setAttribute('data-theme', saved);
-          } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-          }
-        } catch {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
+        const root = document.documentElement;
+        const query = new URLSearchParams(location.search).get('theme');
+        let saved;
+        try { saved = localStorage.getItem('kunyu-theme') } catch {}
+        root.dataset.theme = (query === 'dark' || query === 'light') ? query : saved === 'dark' ? 'dark' : 'light';
+        root.classList.add('js');
       })();
     </script>
+    <slot name="head" />
   </head>
-  <body>
-    <InkWaveCanvas />
+  <body class:list={{ 'at-coast': isHome }}>
+    <a class="skip-link" href="#content">跳到正文</a>
     <InkPlumCanvas />
-    {showProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
+    {showProgress && <div class="reading-progress" aria-hidden="true"></div>}
     <Navbar />
-    <main>
-      <slot />
-    </main>
-    <Footer />
+    <main id="content"><slot /></main>
+    {!isHome && <Footer />}
     <CommandPalette />
-
-    <!-- Liquid Glass specular light tracking (--mx, --my) for nav pills & paper cards -->
-    <script is:inline>
-      (() => {
-        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-        if (motionQuery.matches || !finePointerQuery.matches) return;
-
-        const targets = document.querySelectorAll('.glass-nav, .brand-mark, .paper-card');
-        if (!targets.length) return;
-
-        targets.forEach((el) => {
-          let frame = null;
-          let lastX = 0;
-          let lastY = 0;
-
-          const flush = () => {
-            frame = null;
-            el.style.setProperty('--mx', `${lastX.toFixed(1)}px`);
-            el.style.setProperty('--my', `${lastY.toFixed(1)}px`);
-          };
-
-          el.addEventListener(
-            'mousemove',
-            (e) => {
-              if (motionQuery.matches) return;
-              const rect = el.getBoundingClientRect();
-              lastX = e.clientX - rect.left;
-              lastY = e.clientY - rect.top;
-              if (frame === null) {
-                frame = requestAnimationFrame(flush);
-              }
-            },
-            { passive: true }
-          );
-
-          el.addEventListener(
-            'mouseleave',
-            () => {
-              if (frame !== null) {
-                cancelAnimationFrame(frame);
-                frame = null;
-              }
-              el.style.setProperty('--mx', '50%');
-              el.style.setProperty('--my', '50%');
-            },
-            { passive: true }
-          );
-        });
-      })();
+    <script>
+      import { syncStamps } from '../utils/rail';
+      syncStamps();
+      window.addEventListener('pageshow', syncStamps);
+      window.addEventListener('storage', syncStamps);
+      const progress = document.querySelector<HTMLElement>('.reading-progress');
+      const article = document.querySelector<HTMLElement>('.article-main .prose');
+      if (progress && article) {
+        const update = () => {
+          const bottom = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+          progress.style.transform = 'scaleX(' + Math.min(1, scrollY / Math.max(1, bottom)) + ')';
+        };
+        addEventListener('scroll', update, { passive: true });
+        addEventListener('resize', update);
+        document.fonts.ready.then(update);
+        update();
+      }
     </script>
-
-    {showProgress && (
-      <script is:inline>
-        (() => {
-          const bar = document.getElementById('reading-progress');
-          if (!bar) return;
-          const update = () => {
-            const doc = document.documentElement;
-            const total = doc.scrollHeight - doc.clientHeight;
-            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
-            bar.style.width = `${pct}%`;
-          };
-          window.addEventListener('scroll', update, { passive: true });
-          window.addEventListener('resize', update, { passive: true });
-          update();
-        })();
-      </script>
-    )}
   </body>
 </html>
-
-<style>
-  .reading-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 2.5px;
-    width: 0%;
-    background: linear-gradient(90deg, var(--vermilion), #e26d5c);
-    z-index: 80;
-    transition: width 0.08s linear;
-    pointer-events: none;
-  }
-</style>

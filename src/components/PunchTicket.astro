@@ -1,0 +1,65 @@
+---
+import Pixel from './Pixel.astro';
+import { type PostEntry, formatChineseDate } from '../utils/posts';
+import { stationName } from '../utils/rail';
+interface Props { post: PostEntry; issueNo: string; stopIndex: number }
+const { post, issueNo, stopIndex } = Astro.props;
+const station = stationName(post.id,post.data.tags[0]);
+---
+<section class="punch" aria-label="纪念车票" data-stamp={post.id} data-no={issueNo} data-station={station}
+  data-stop={stopIndex} data-date={formatChineseDate(post.data.date)} data-title={post.data.title}>
+  <div class="arrival">
+    <span class="rail-code">KY{issueNo.padStart(3,'0')} · {formatChineseDate(post.data.date)}</span>
+    <h2>{station}到了</h2>
+    <p aria-live="polite"><span class="before">盖个章，留一张纪念车票。</span><span class="after">已收进这台设备的车票夹。</span></p>
+  </div>
+  <div class="buttons">
+    <button id="punch-ticket" class="pixel-btn before"><Pixel name="ticket" color="#fffbdf" light="#142941" />盖章收票</button>
+    <button id="take-ticket" class="pixel-btn after">保存车票</button>
+    <a class="after pocket" href={'/posts/?view=stamps&station=' + encodeURIComponent(post.id)}>打开车票夹 →</a>
+  </div>
+  <span class="seal after" aria-hidden="true"><span>坤舆铁道</span>已读<span>KY{issueNo.padStart(3,'0')}</span></span>
+</section>
+<script>
+  import { markRead } from '../utils/rail';
+  import { saveTicket } from '../utils/saveTicket';
+  const punch = document.querySelector<HTMLElement>('.punch')!;
+  const receive = document.getElementById('punch-ticket')!;
+  const download = document.querySelector<HTMLButtonElement>('#take-ticket')!;
+  receive.addEventListener('click', () => {
+    punch.classList.add('just-punched');
+    markRead(punch.dataset.stamp!);
+    download.focus({ preventScroll:true });
+  });
+  download.addEventListener('click', () => saveTicket(punch, download));
+</script>
+
+<style>
+  .punch {
+    position:relative; background:var(--station); padding:24px 28px; margin-top:60px;
+    border:2px solid var(--edge); border-radius:6px; box-shadow:0 4px 0 var(--edge);
+    display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px;
+  }
+  h2 { font:30px/1.4 var(--pixel); margin:5px 0; }
+  p,.pocket { color:var(--ink-muted); font-size:14px; }
+  .pocket:hover { color:var(--vermilion); }
+  .buttons { border-left:2px dashed var(--border-strong); padding:8px 0 8px 26px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .punch .after, .punch.is-stamped .before { display:none; }
+  .punch.is-stamped .after { display:inline-flex; }
+  .seal {
+    position:absolute; top:20%; right:36%; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--stamp); border:6px double; border-radius:50%; width:94px; height:94px;
+    font:30px/1.08 var(--pixel); transform:rotate(-14deg);
+  }
+  .seal span { font-size:15px; }
+  .just-punched .seal { animation: press-stamp .45s cubic-bezier(.16,.97,.55,1.4); }
+  @keyframes press-stamp { from{ opacity:0; transform:scale(2) rotate(0); } to{opacity:1; transform:scale(1) rotate(-14deg);} }
+  @media(max-width:650px) {
+    .punch { grid-template-columns:1fr; padding:18px; }
+    .buttons { padding:15px 0 0; border-top:1px dashed var(--border-strong); border-left:0; flex-direction:row; justify-content:space-between; }
+    .seal { right:5%; top:15%; width:65px; height:65px; font-size:21px; border-width:4px; }
+    .seal span { font-size:11px; }
+    .rail-code { font-size:12px; }
+    .pocket { font-size:13px; }
+  }
+</style>

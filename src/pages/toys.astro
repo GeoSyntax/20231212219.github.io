@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pixel from '../components/Pixel.astro';
+import ToolCan from '../components/ToolCan.astro';
+import SignalPath from '../components/SignalPath.astro';
+const tools = [
+  { name:'时光机', title:'会话时光机', label:'dsh-plugin-time-machine', text:'让 Agent 改代码之前，先留个存档。走错一步，就把会话和工作区一起退回去，还能从同一个节点试两条路。', link:'https://github.com/GeoSyntax/dsh-plugin-time-machine' },
+  { name:'论坛助手', title:'Linux.do 监控与 RAG 助手', label:'linuxdo-bot', text:'给论坛装个小耳朵。遇到关心的关键词，机器人就发来一条 Telegram 消息。想翻旧帖，也能问问本地知识库。', link:'https://github.com/GeoSyntax/linuxdo-bot' },
+  { name:'校招雷达', title:'校招新岗雷达', label:'xiaozhaogw', text:'每天反复打开同一批招聘网站，太费手了。我把新开的岗位收进一个看板，再让 GitHub Actions 定时推送。', link:'https://github.com/GeoSyntax/xiaozhaogw' },
+  { name:'自动字幕', title:'B 站自动 AI 字幕脚本', label:'bilibili-auto-subtitle', text:'视频没有字幕时，给播放器临时请一位听写员。边看边对照文字，碰到陌生的术语，还能停下来慢慢辨认。', link:'https://github.com/GeoSyntax/bilibili-auto-subtitle' },
+  { name:'桌面助手', title:'Coop 桌面助手', label:'Self-hosted · Desktop agent', text:'我在自己电脑上养的 GUI Agent。它沿着控件树找按钮和输入框，把读懂桌面这件事，拆成一次次可复用的快照。', link:'/posts/coop-desktop-ui-tree/' },
+  { name:'格物台', title:'推理调度格物台', label:'Interactive · AI gateway', text:'一条请求已经过了网关，为什么第一个字还没来？沿着五个节点走一遍，看看时间究竟花在了哪里。', link:'#field-station' },
+];
+---
+<BaseLayout title="小玩意贩卖机 · 坤舆格物轩" description="在站台的旧贩卖机里挑一罐小工具。GeoSyntax 的开源项目、Coop 桌面助手与推理调度格物台。">
+  <section id="toys" class="sunset">
+    <div class="machine">
+      <div class="marquee">
+        <Pixel name="star" size={33} />
+        <h1>小玩意贩卖机</h1>
+        <Pixel name="star" size={33} />
+      </div>
+      <div class="window">
+        <div class="shelf" role="group" aria-label="选择小玩意">
+          {tools.map((tool,i) => (
+            <button class="product" aria-pressed={i===0} aria-controls={'item-'+i} data-product={i}>
+              <span class="can"><ToolCan index={i} /></span>
+              <span class="label">{tool.name}</span>
+              <span class="key" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="tray">
+        <div class="display" aria-live="polite">
+          {tools.map((tool,i)=>(
+            <div id={'item-'+i} class="receipt" hidden={i!==0}>
+              <div class="printed">NO.0{i+1} / {tool.label}</div>
+              <h2>{tool.title}</h2>
+              <p>{tool.text}</p>
+              {i===5 ? <button class="visit" id="lab-button"><Pixel name="play" size={16}/> 试一试格物台</button> : (
+                <a class="visit" href={tool.link} target={i===4 ? undefined : '_blank'} rel="noopener noreferrer">
+                  {i===4 ? '读开发手记 →' : '在 GitHub 打开 ↗'}
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+        <div class="mechanism">
+          <div class="status"><i></i> FREE</div>
+          <button class="pixel-btn surprise" id="surprise">随机一罐</button>
+          <div class="slot" aria-hidden="true">
+            {tools.map((_,i)=><span class="drop" hidden={i!==0}><ToolCan index={i} /></span>)}
+          </div>
+          <span class="vent"></span>
+        </div>
+      </div>
+      <div class="base" aria-hidden="true"><span></span><span>KUNYU &nbsp;•&nbsp; WORKS</span><span></span></div>
+    </div>
+    <dialog id="lab" aria-label="推理调度格物台">
+      <button class="pixel-btn pale close" type="button" aria-label="关闭格物台"><Pixel name="close" size={17} /></button>
+      <SignalPath />
+    </dialog>
+    <noscript>{tools.map(t=><a href={t.link}>{t.title}</a>)}</noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  const products = [...document.querySelectorAll<HTMLButtonElement>('.product')];
+  const pages = [...document.querySelectorAll<HTMLElement>('.receipt')];
+  const drops = [...document.querySelectorAll<HTMLElement>('.drop')];
+  const lab = document.querySelector<HTMLDialogElement>('#lab')!;
+  const select = (index: number) => {
+    for (const [i,p] of products.entries()) {
+      p.setAttribute('aria-pressed',String(i===index));
+      pages[i].hidden = i !== index;
+      drops[i].hidden = i !== index;
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      drops[index].animate([
+        { transform: 'translateY(-115px) rotate(22deg)', offset:0, easing:'ease-in' },
+        { transform: 'translateY(6px) rotate(94deg)', offset:.57, easing:'ease-out' },
+        { transform: 'translateY(-9px) rotate(84deg)', offset:.72, easing:'ease-in' },
+        { transform: 'translateY(4px) rotate(92deg)', offset:.87 },
+        { transform: 'translateY(2px) rotate(90deg)', offset:1 }
+      ], {duration:540});
+    }
+  };
+  products.forEach((product,i) => {
+    product.addEventListener('click',()=>select(i));
+    product.addEventListener('keydown',e=>{
+      const move = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!move) return;
+      e.preventDefault();
+      const next = (i + products.length + move) % products.length;
+      products[next].focus();
+      select(next);
+    });
+  });
+  document.getElementById('surprise')!.addEventListener('click',() => {
+    const current = products.findIndex(p=>p.getAttribute('aria-pressed')==='true');
+    select((current+1+Math.floor(Math.random()*(products.length-1)))%products.length);
+  });
+  document.getElementById('lab-button')!.addEventListener('click',()=>lab.showModal());
+  lab.querySelector('button.close')!.addEventListener('click',()=>lab.close());
+  lab.addEventListener('click',e=>{ if(e.target===lab) lab.close(); });
+  const restore = () => {
+    if (location.hash === '#field-station') {
+      select(products.length-1);
+      if (!lab.open) lab.showModal();
+    }
+  };
+  addEventListener('hashchange',restore);
+  restore();
+  lab.addEventListener('close',() => {
+    if (location.hash === '#field-station') history.replaceState({},'',location.pathname+location.search);
+  });
+</script>
+
+<style>
+  .sunset {
+    --edge:#14253c; min-height:calc(100dvh - var(--nav-height)); display:grid; place-items:center;
+    padding:clamp(36px,8vh,90px) 24px clamp(40px,7vh,80px);
+    background:#f7b584 url('/rail/sunset.webp') center / cover no-repeat;
+    color:var(--edge); scroll-margin-top:var(--nav-height);
+  }
+  :global([data-theme=dark]) .sunset { background-image:url('/rail/platform-night.webp'); }
+  .machine {
+    width:min(735px,100%); min-width:0; position:relative; padding:20px 26px 0;
+    border:5px solid var(--edge); border-radius:16px 16px 7px 7px;
+    box-shadow:inset 0 5px 0 #ff9a66, inset 6px 0 #fc7854, inset -8px -7px #9a3633, 6px 9px 0 #212641b0;
+    background:#e45438;
+  }
+  .machine::before, .machine::after {
+    content:''; position:absolute; bottom:-21px; height:16px; width:12%; left:6%;
+    background:linear-gradient(#1a2941 52%,#4c5564 52%); border:3px solid var(--edge);
+  }
+  .machine::after { right:6%; left:auto; }
+  .marquee {
+    display:flex; align-items:center; justify-content:center; padding:10px 6px 13px;
+    background:#fff2bd; border:3px solid; box-shadow:inset 0 -5px #e7b96e, 0 4px #a53832;
+    border-radius:5px; gap:19px;
+  }
+  h1 { font:clamp(25px,3.2vw,43px)/1.14 var(--pixel); color:var(--edge); letter-spacing:.065em; -webkit-text-stroke:.65px var(--edge); }
+  .window {
+    margin-top:15px; border:4px solid; background:#1e425a;
+    padding:8px; border-radius:7px; box-shadow:0 4px #ff895b;
+  }
+  .shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .product { position:relative; display:flex; flex-direction:column; align-items:stretch; border:0; padding:0; background:none; cursor:pointer; }
+  .product:focus-visible { outline:3px solid #fff; outline-offset:1px; z-index:1; }
+  .can { display:flex; justify-content:center; padding-top:14px;
+    background:linear-gradient(#82b6c7 0 4%,#efffff 4% 10%,#92c7d7 12%,#cce7de 56%,#e2f7ea 88%,#749fa6 88%);
+    box-shadow:inset 0 -4px #254156;
+  }
+  .can :global(svg) { width:65%; max-width:68px; transition:transform .2s steps(5); }
+  .product:hover :global(svg),.product[aria-pressed=true] :global(svg) { transform:translateY(-5px) rotate(-7deg); }
+  .label { color:var(--edge); background:#fff3cf; border-bottom:3px solid #b9996d; padding:6px 0; font:20px/1.22 var(--pixel); }
+  .product + .product .label { border-left:2px solid var(--edge); }
+  .key { width:51%; height:15px; margin:8px auto 3px; border:2px solid #121f33; border-radius:6px; background:#86bdc8; box-shadow:inset 0 2px #fff9,0 2px #071121; }
+  .product:is([aria-pressed=true],:hover) .key { background:#ffcc49; box-shadow:inset 0 2px #fff9,0 0 10px #ffc64395; }
+  .product[aria-pressed=true] .label { background:#ffce58; }
+  .tray { display:grid; grid-template-columns:minmax(0,1fr) 160px; gap:22px; margin-top:21px; }
+  .display { padding:14px 19px; background:#fff9dc; border:3px solid; border-radius:6px; box-shadow:inset 0 5px #dbb474,0 4px #9b3932; }
+  .receipt { animation: print .27s steps(6); }
+  @keyframes print { from{transform:translateY(-6px);opacity:.6;} }
+  h2 { font:26px/1.4 var(--pixel); color:#152941; margin:5px 0; }
+  p { font-weight:500; font-size:15px; line-height:1.75; min-height:5.25em; }
+  .printed { font:13px/1.5 var(--font-mono); color:#755834; overflow-wrap:anywhere; }
+  .visit { display:inline-flex; align-items:center; gap:5px; border:0; background:none; color:#a12c1d; font-size:15px; font-weight:700; padding:7px 0 0; cursor:pointer; }
+  .visit:hover { text-decoration:underline; text-underline-offset:4px; }
+  .mechanism { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
+  .status { display:flex; align-items:center; justify-content:center; gap:12px; border:3px solid var(--edge); background:#173136; color:#8fffb9; font:21px/1.55 var(--arcade); }
+  .status i { width:8px; height:8px; background:currentColor; box-shadow:0 0 10px; }
+  .slot { height:78px; margin-top:auto; border:3px solid var(--edge); border-radius:8px; background:#16213a; box-shadow:inset 0 -10px #2d425c, 0 4px #ff8153; display:grid; place-items:center; overflow:hidden; }
+  .drop { width:50px; transform:translateY(2px) rotate(90deg); }
+  .vent { height:16px; width:86%; margin:auto; background:repeating-linear-gradient(90deg,#6f292b 0 4%,transparent 4% 8%); }
+  .base { display:flex; align-items:center; justify-content:space-between; font:14px var(--arcade); padding:14px 0 17px; color:#fff4c5; }
+  .base span:first-child,.base span:last-child { border:2px solid var(--edge); background:#eab995; width:9px; height:9px; border-radius:50%; }
+  dialog { width:min(1140px,94vw); max-width:none; max-height:90dvh; padding:0; border:3px solid var(--edge); background:#152334; color:white; overscroll-behavior:contain; }
+  dialog::backdrop { background:#0a182da3; }
+  .close { position:sticky; top:12px; margin:12px 12px 0 auto; display:flex; z-index:5; padding:9px 10px; }
+  @media(max-width:750px) {
+    .sunset { padding:48px 14px 54px; }
+    .machine { padding:14px 15px 0; border-width:4px; box-shadow:inset 0 4px #ff9a66,inset 4px 0 #fc7854,inset -5px -5px #9a3633,4px 5px 0 #212641b0; }
+    .tray { gap:12px; grid-template-columns:1fr 115px; }
+    .display { padding:13px; }
+    .label { font-size:16px; }
+    .printed { font-size:11px; }
+    h2 { font-size:22px; }
+    p { font-size:14px; }
+    .window { padding:5px; }
+  }
+  @media(max-width:565px) {
+    .shelf { grid-template-columns:repeat(3,1fr); row-gap:7px; }
+    .can { padding-top:9px; }
+    .can :global(svg) { width:43%; max-width:42px; }
+    .marquee { gap:10px; padding-block:8px 10px; }
+    .marquee :global(svg) { width:22px; height:22px; }
+    .window { margin-top:10px; }
+    .label { padding-block:3px; }
+    .key { margin:4px auto 2px; height:11px; }
+    .tray { display:flex; flex-direction:column; gap:11px; margin-top:12px; }
+    .mechanism { flex-direction:row; align-items:center; gap:9px; }
+    .status { flex:1; gap:6px; font-size:15px; }
+    .status i { width:5px; height:5px; }
+    .surprise { order:3; font-size:14px; padding:8px 10px 10px; }
+    .slot { height:48px; flex:1; }
+    .drop { width:31px; }
+    .vent { display:none; }
+    .base { padding:9px 0 12px; font-size:12px; }
+    .display { padding:11px 12px; }
+    p { line-height:1.62; min-height:0; }
+    .visit { font-size:14px; }
+    .sunset { padding:30px 12px 43px; }
+  }
+  @media(max-width:355px) {
+    .label { font-size:14px; }
+    .machine { padding:12px 9px 0; }
+    .status { font-size:12px; }
+    .status i { display:none; }
+  }
+</style>

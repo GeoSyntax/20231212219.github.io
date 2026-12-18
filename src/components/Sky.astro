@@ -1,0 +1,81 @@
+---
+const glints = Array.from({ length: 27 }, (_, i) => ({
+  x: (33 + (i * 13.73 % 27)).toFixed(1), y: (59 + (i * 3.71 % 10)).toFixed(1), start: (-(i * 1.29 % 4)).toFixed(2),
+}));
+---
+<div class="weather" aria-hidden="true">
+  <div class="airplane">
+    <svg viewBox="0 0 60 24" shape-rendering="crispEdges">
+      <path fill="#2e5069" d="M2 12h3l4 3h9L8 5h8l18 8 9-2h9v1h3v1h2v3h-3v1h-8v1H31l-10 5h-7l6-5H6z"/>
+      <path fill="#fff5d4" d="M5 13h2l4 2 33-3h8v1h3v2H39v1H10zM12 6h4l15 7-8 1zM25 15h11l-15 7h-4z"/>
+      <path fill="#eb5438" d="M1 8h5l6 7H5zM9 5h7l4 3h-7zm9 16h6l-3 2h-6zM43 14h3v1h-3zm-5 0h3v1h-3zm-5 0h3v1h-3z"/>
+      <path fill="#254258" d="M48 12h4v1h-4z"/>
+    </svg>
+  </div>
+  <div class="meteor"></div>
+  {glints.map(({ x, y, start }) => <i style={'left:'+x+'%;top:'+y+'%;animation-delay:'+start+'s'}></i>)}
+  <div class="gulls">
+    {[0,1,2].map(()=><span></span>)}
+  </div>
+  {Array.from({length: 18}, (_, i) => <b style={'left:'+(i*47%98)+'%;top:'+(i*29%45)+'%;animation-delay:-'+(i*.71)+'s'}></b>)}
+</div>
+<style>
+  .weather { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .airplane {
+    position:absolute; top:25%; left:73%; width:3.9%; min-width:28px;
+    transform:rotate(-10deg); animation: flight 51s linear infinite; opacity:.93;
+  }
+  .airplane::before {
+    content:''; position:absolute; right:91%; top:69%; width:300%; height:2px;
+    background:linear-gradient(90deg,transparent,#fff8eb);
+    box-shadow:0 2px 0 #ffffff35;
+  }
+  @keyframes flight {
+    from { transform:translate(0,0) rotate(-10deg); }
+    37% { transform:translate(55vw,-10vw) rotate(-10deg); }
+    37.1% { transform:translate(-95vw,5vw) rotate(-10deg); opacity:.93; }
+    70% { transform:translate(-56vw,-2vw) rotate(-10deg); opacity:.93; }
+    79% { transform:translate(-48vw,-4vw) rotate(-10deg); opacity:0; }
+    80%,85% { transform:translate(-2vw,0) rotate(-10deg);opacity:0; }
+    100% { transform:translate(0,0) rotate(-10deg); }
+  }
+  @keyframes gliding {
+    from { transform:translateX(-80%) rotate(-9deg); }
+    to { transform:translateX(56cqw) translateY(-8cqw) rotate(-9deg); }
+  }
+  i, b { position:absolute; width: .72%; height: 2px; background:#fffdec; animation: gleam 3.6s steps(6) infinite; opacity:0; }
+  i:nth-of-type(3n)::before, b::before { content:''; position:absolute; left:40%; top:-4px; height:10px; width:2px; background:inherit; }
+  @keyframes gleam { 0%,55%,90%,100% { opacity:0; } 67% { opacity:.94; } 80% { opacity:.35; transform:translate(4px,-1px); } }
+  b { display:none; width:3px; height:3px; background:#fff0b2; }
+  b:nth-of-type(even) { width:8px; height:2px; }
+  b:nth-of-type(odd)::before { display:none; }
+  .gulls { position:absolute; left:28%; top:38%; width:10%; animation: coast 39s ease-in-out infinite alternate; }
+  @keyframes coast { to { transform: translateX(19vw) translateY(4vh); } }
+  .gulls span { position:absolute; height:12px; width:25px; }
+  .gulls span:nth-child(2) { left:31%; top:-18px; scale:.72; }
+  .gulls span:nth-child(3) { left:61%; top:10px; scale:.54; }
+  .gulls span::before,.gulls span::after {
+    position:absolute; content:''; width:50%; height:100%; background-color:#2f5d7f;
+    clip-path:polygon(0 0,55% 0,55% 18%,80% 18%,80% 40%,100% 40%,100% 75%,74% 75%,74% 45%,45% 45%,45% 22%,0 22%);
+    transform-origin:bottom right; animation: flap 2.35s steps(5) infinite;
+  }
+  .gulls span::after { right:0; scale:-1 1; transform-origin:bottom center; }
+  .gulls span:nth-child(2)::before,.gulls span:nth-child(2)::after { animation-delay:-1.3s; }
+  @keyframes flap { 20%,95% { transform:scaleY(.94); } 38% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
+  .meteor { display:none; position:absolute; left:68%; top:4%; width:110px; height:2px; background:linear-gradient(90deg,#fff,transparent); rotate:-32deg; animation: shoot 13s linear infinite; }
+  @keyframes shoot { 0%,7%,100%{opacity:0;} 1%{opacity:1;} 7%{transform:translateX(-360px);} }
+  :global([data-theme=dark]) :is(.airplane,.gulls) { display:none; }
+  :global([data-theme=dark]) :is(b,.meteor) { display:block; }
+  @container platform (max-aspect-ratio: 137/100) {
+    .airplane { top:9%; left:39%; animation:gliding 26s linear infinite; }
+    .gulls { left:24%; top:36%; width:15%; scale:.7; }
+    i { width:5px; }
+  }
+  @container platform (max-aspect-ratio:71/100) {
+    .airplane { top:17%; left:37%; }
+    .gulls { top:43%; left:15%; }
+  }
+  @container platform (max-height:475px) {
+    .airplane, .gulls { display:none; }
+  }
+</style>

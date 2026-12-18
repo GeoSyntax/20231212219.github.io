@@ -52,7 +52,7 @@ score(node) = cache_hit_bonus(node, prefix_key)
 
 以前出问题，是因为网关放行得太痛快：10 个并发槽位的节点，网关一股脑塞进去 40 个连接，结果前 10 个在算，后 30 个挂在下游引擎里干等，既占着后端内存，又让网关失去了提前反压或降级切换的时机。
 
-后来我们把准入逻辑改成了**按槽位租约（Slot Admission）**控制：
+后来我们把准入逻辑改成了**按槽位租约（Slot Admission）** 控制：
 
 ```go
 type SlotLease struct {

@@ -1,0 +1,111 @@
+---
+import type { PostEntry } from '../utils/posts';
+import { sceneFor, stationName } from '../utils/rail';
+interface Props { posts: PostEntry[]; start: number; page: number; total: number }
+const { posts, start, page, total } = Astro.props;
+
+// The seven platforms sit on the two coasts and are joined by the two bridges.
+const stops = [
+  [235,334], [594,346], [978,329], [1303,307],
+  [1230,730], [787,750], [285,744],
+];
+const line = 'M235 334 C340 334 464 375 594 346 S861 329 978 329 S1178 332 1303 307 C1410 285 1337 383 1239 383 C1117 383 1062 415 1144 469 C1207 511 1094 549 1094 604 S1074 730 1230 730 C1340 730 1288 806 1143 785 S1010 735 943 735 S873 750 787 750 S566 715 492 724 S379 744 285 744 C192 744 163 732 163 676 S171 538 289 524 C358 518 309 463 393 430 S389 378 347 367 S287 334 235 334 Z';
+const railId = 'rail-loop-' + page;
+---
+<div class="chart" data-chart={page} hidden={page > 0} role="group" aria-label={'第 ' + (page + 1) + ' 段随笔线路，选择车站查看车票'}>
+  <div class="island-art" role="img" aria-label="海岸小镇、天文台、风车和灯塔，隔海相望的另一座岛上有电波站、车站和塔。"></div>
+  <svg class="railway" viewBox="0 0 1536 1024" aria-hidden="true">
+    <defs>
+      <path id={railId} class="loop" d={line} />
+    </defs>
+    <use href={'#'+railId} stroke="#453831" stroke-width="19" stroke-dasharray="5 10" />
+    <use href={'#'+railId} stroke="#372d30" stroke-width="12" />
+    <use href={'#'+railId} stroke="#ffe2a3" stroke-width="6" />
+  </svg>
+  {posts.map((post,i) => {
+    const [x, y] = stops[sceneFor(total-start-i)];
+    const label = stationName(post.id,post.data.tags[0]);
+    return (
+      <a href={'/posts/' + post.id + '/'} class="platform" data-index={start+i} data-pos={x+','+y}
+        data-stamp={post.id} aria-label={label + '，' + post.data.title}
+        style={'left:'+ (100*x/1536) + '%;top:' + (100*y/1024)+'%;'}>
+        <span class="pin"></span>
+        <span class="sign">{label}</span>
+      </a>
+    );
+  })}
+  <div class="engine" aria-hidden="true"><img src="/rail/train.svg" width="55" height="47" alt="" /></div>
+  <span class="compass" aria-hidden="true">N</span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-chart]').forEach(chart => {
+    const line = chart.querySelector<SVGPathElement>('.loop')!;
+    const length = line.getTotalLength();
+    const engine = chart.querySelector<HTMLElement>('.engine')!;
+    const platforms = [...chart.querySelectorAll<HTMLElement>('[data-pos]')];
+    // Map illustration coordinates to arc length once, then travel along the shortest arc.
+    const points = Array.from({length:401}, (_, i) => line.getPointAtLength(length * i / 400));
+    const distances = platforms.map(el => {
+      const [x,y] = el.dataset.pos!.split(',').map(Number);
+      const dist = (p: DOMPoint) => (x-p.x)**2 + (y-p.y)**2;
+      return points.reduce((best,p,i) => dist(p) < dist(points[best]) ? i : best, 0) * length / 400;
+    });
+    let frame = 0, position = length * .875, mounted = false;
+    const draw = (distance: number) => {
+      position = ((distance % length) + length) % length;
+      const p = line.getPointAtLength(position);
+      engine.style.left = (p.x / 1536 * 100) + '%';
+      engine.style.top = (p.y / 1024 * 100) + '%';
+    };
+    function move() {
+      const target = platforms.findIndex(el => el.getAttribute('aria-current') === 'true');
+      if (target < 0) return;
+      cancelAnimationFrame(frame);
+      const from = position;
+      const delta = (distances[target] - from + 1.5 * length) % length - length / 2;
+      const start = performance.now();
+      const duration = Math.min(980, 320 + Math.abs(delta) / 2.7);
+      const ride = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        draw(from + delta * t * t * (3 - 2 * t));
+        if (t < 1) frame = requestAnimationFrame(ride);
+      };
+      if ((!mounted && distances[target] > 1) || matchMedia('(prefers-reduced-motion: reduce)').matches) draw(distances[target]);
+      else { draw(from); frame = requestAnimationFrame(ride); }
+      mounted = true;
+    }
+    chart.addEventListener('travel', move);
+    move();
+  });
+</script>
+<style>
+  .chart {
+    position:relative; isolation:isolate; container-type:inline-size; aspect-ratio:3/2;
+    border:3px solid var(--navy); border-radius:6px; box-shadow:0 4px 0 var(--edge);
+    background:#129eca;
+  }
+  .island-art { position:absolute; inset:0; background:center / 100% 100% url('/rail/islands.webp'); border-radius:3px; }
+  :global([data-theme=dark]) .island-art { background-image:url('/rail/islands-night.webp'); }
+  .railway { position:absolute; inset:0; width:100%; height:100%; fill:none; pointer-events:none; }
+  .platform { position:absolute; width:18%; height:29%; transform:translate(-50%,-67%); text-align:center; z-index:2; }
+  .pin { position:absolute; left:50%; top:67%; transform:translate(-50%,-50%); border-radius:50%; width:2.1cqw; height:2.1cqw; background:#fff8d8; border:clamp(1px,.36cqw,4px) solid var(--navy); }
+  .sign {
+    position:absolute; left:50%; top:calc(67% + 1.15cqw); translate:-50%; white-space:nowrap;
+    padding:.37cqw 1.05cqw .49cqw;
+    color:var(--navy); font:400 clamp(13px,2.35cqw,26px)/1.22 var(--pixel);
+    background:#fff9e8; border:clamp(1px,.32cqw,3px) solid; border-radius:4px;
+    box-shadow:0 .34cqw 0 var(--navy);
+  }
+  .platform:hover .sign, .platform:focus-visible .sign,.platform[aria-current] .sign,.platform[aria-current] .pin { background:#ffcf54; }
+  .platform:focus-visible { outline-color:#fff; }
+  .platform.is-stamped .sign::before { content:'✓'; position:absolute; right:-.66em; top:-.74em; font:bold .72em/1.3 var(--font-sans); width:1.35em; color:white; background:#1e6a51; border:1px solid #fff; border-radius:50%; }
+  .engine { position:absolute; left:15.3%; top:32.6%; width:6.2%; translate:-50% -91%; pointer-events:none; filter:drop-shadow(0 2px 0 #fff9d5); z-index:3; }
+  .engine img { width:100%; height:auto; image-rendering:pixelated; }
+  .compass { position:absolute; top:1%; left:3%; text-align:center; color:white; font:2.5cqw var(--arcade); text-shadow:1px 1px 0 #15334d; }
+  .compass::after { content:''; display:block; margin:0 auto; width:1.6cqw; height:4cqw; background:linear-gradient(90deg,#fffbdc 50%,#eb513d 50%); clip-path:polygon(50% 0,100% 100%,50% 70%,0 100%); }
+  @container (max-width: 500px) {
+    .sign { font:600 clamp(10px,3.2cqw,15px)/1.3 var(--font-sans); border-radius:2px; padding:.3cqw 1cqw; }
+    .engine { width:8.3%; }
+    .pin { width:2.9cqw; height:2.9cqw; }
+  }
+</style>

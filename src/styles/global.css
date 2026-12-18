@@ -1,129 +1,56 @@
-/* ==========================================================================
-   坤舆格物轩 · 东方水墨 × 宣纸 / 墨夜 Design System
-   ========================================================================== */
-
+/* Small first choices cover current site copy. Fontsource supplies new glyphs on demand. */
+@font-face {
+  font-family: 'Kunyu Coast';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/kunyu-coast.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kunyu Sans';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/kunyu-sans.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kunyu Serif';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/kunyu-serif.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kunyu Signs';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/kunyu-signs.woff2') format('woff2');
+}
 :root {
-  /* Light Theme — 宣纸 (Xuan Rice Paper) */
-  --bg-paper: #f6f3ec;
-  --bg-paper-deep: #efeae0;
-  --bg-card: #fbf9f4;
-  --bg-card-hover: #fffdf9;
-  --bg-subtle: rgba(31, 30, 28, 0.045);
-  --bg-code: #f1ede4;
-  --bg-code-inline: rgba(31, 30, 28, 0.065);
-
-  --ink-primary: #1f1e1c;
-  --ink-secondary: #43403a;
-  --ink-muted: #6b655c;
-  --ink-faint: #9a9387;
-  --ink-scenery: #1f1e1c;
-
-  --vermilion: #c53d2f;
-  --vermilion-hover: #a93124;
-  --vermilion-soft: rgba(197, 61, 47, 0.08);
-  --vermilion-border: rgba(197, 61, 47, 0.42);
-  --jade: #4a735b;
-
-  --border-hairline: rgba(31, 30, 28, 0.10);
-  --border-strong: rgba(31, 30, 28, 0.20);
-  --corner-mark: rgba(31, 30, 28, 0.28);
-
-  /* Liquid Glass Navigation Surface */
-  --glass-bg: rgba(251, 249, 244, 0.66);
-  --glass-bg-active: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(31, 30, 28, 0.09);
-  --glass-specular: rgba(255, 255, 255, 0.88);
-  --glass-shadow:
-    0 8px 30px rgba(31, 30, 28, 0.07),
-    0 1px 2px rgba(31, 30, 28, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.90),
-    inset 0 -1px 0 rgba(31, 30, 28, 0.04);
-
-  /* Liquid Glass Specular Tracking Tokens */
-  --specular-nav-rgb: 255 255 255;
-  --specular-nav-tint-rgb: 197 61 47;
-  --specular-nav-alpha: 0.72;
-  --specular-card-rgb: 255 255 255;
-  --specular-card-tint-rgb: 197 61 47;
-  --specular-card-alpha: 0.76;
-  --specular-card-tint-alpha: 0.045;
-  --specular-card-rim: rgba(255, 255, 255, 0.92);
-
-  /* Primary Button */
-  --btn-ink-bg: #1f1e1c;
-  --btn-ink-fg: #f8f5ee;
-  --btn-ink-hover: #33312d;
-
-  /* Typography */
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
-  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Layout */
-  --container-max: 1080px;
-  --nav-height: 76px;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-pill: 9999px;
-
+  --font-serif: 'Kunyu Serif', 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-body: 'Kunyu Sans', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: 'DM Mono', 'Cascadia Code', ui-monospace, monospace;
+  --bg-code: #eee7d8;
+  --bg-code-inline: #18273a12;
+  --jade: #256549;
+  --vermilion-hover: #902d1f;
+  --vermilion-border: #c63d2d70;
+  --vermilion-soft: #c63d2d19;
+  --container-max: 1180px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
   color-scheme: light;
 }
-
+body.at-coast { --font-sans: 'Kunyu Coast', var(--font-body); }
 html[data-theme='dark'] {
-  /* Dark Theme — 墨夜 (Ink Night) */
-  --bg-paper: #141311;
-  --bg-paper-deep: #1a1815;
-  --bg-card: #1c1a17;
-  --bg-card-hover: #221f1b;
-  --bg-subtle: rgba(233, 228, 216, 0.06);
-  --bg-code: #1a1815;
-  --bg-code-inline: rgba(233, 228, 216, 0.09);
-
-  --ink-primary: #e9e4d8;
-  --ink-secondary: #cbc4b6;
-  --ink-muted: #938c7f;
-  --ink-faint: #676157;
-  --ink-scenery: #d8d1c2;
-
-  --vermilion: #d64e3f;
-  --vermilion-hover: #e56254;
-  --vermilion-soft: rgba(214, 78, 63, 0.14);
-  --vermilion-border: rgba(214, 78, 63, 0.50);
-  --jade: #6a9a7d;
-
-  --border-hairline: rgba(233, 228, 216, 0.10);
-  --border-strong: rgba(233, 228, 216, 0.22);
-  --corner-mark: rgba(233, 228, 216, 0.30);
-
-  --glass-bg: rgba(28, 26, 23, 0.68);
-  --glass-bg-active: rgba(233, 228, 216, 0.11);
-  --glass-border: rgba(233, 228, 216, 0.13);
-  --glass-specular: rgba(255, 255, 255, 0.12);
-  --glass-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.45),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-
-  --specular-nav-rgb: 233 228 216;
-  --specular-nav-tint-rgb: 214 78 63;
-  --specular-nav-alpha: 0.18;
-  --specular-card-rgb: 233 228 216;
-  --specular-card-tint-rgb: 214 78 63;
-  --specular-card-alpha: 0.105;
-  --specular-card-tint-alpha: 0.048;
-  --specular-card-rim: rgba(233, 228, 216, 0.16);
-
-  --btn-ink-bg: #e9e4d8;
-  --btn-ink-fg: #141311;
-  --btn-ink-hover: #f5f1e8;
-
+  --bg-code: #0c1729;
+  --bg-code-inline: #fff2da16;
+  --jade: #7cc3a5;
+  --vermilion-hover: #ffb597;
+  --vermilion-border: #ff937975;
+  --vermilion-soft: #ff937924;
+  --border-hairline: #b9d2ed36;
   color-scheme: dark;
 }
-
-/* ==========================================================================
-   Base Reset & Xuan Paper Atmosphere
-   ========================================================================== */
 
 *,
 *::before,
@@ -149,23 +76,12 @@ body {
   flex-direction: column;
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.85;
+  line-height: 1.8;
   color: var(--ink-primary);
   background-color: var(--bg-paper);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.35s ease, color 0.35s ease;
   overflow-x: clip;
   position: relative;
-}
-
-/* Subtle handmade xuan-paper grain overlay */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
 main {
@@ -185,11 +101,19 @@ svg {
   display: block;
 }
 
-h1, h2, h3, h4 {
+button,
+input {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-serif);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0.015em;
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: 0.02em;
   margin: 0;
   color: var(--ink-primary);
 }
@@ -198,322 +122,52 @@ p {
   margin: 0;
 }
 
-::selection {
-  background: var(--vermilion-soft);
-  color: var(--vermilion);
-}
-
-/* ==========================================================================
-   Layout Utilities
-   ========================================================================== */
+::selection { color: var(--station); background: var(--ink-primary); }
 
 .container {
   width: 100%;
   max-width: var(--container-max);
-  margin: 0 auto;
-  padding: 0 28px;
+  margin-inline: auto;
+  padding-inline: 28px;
 }
 
-@media (max-width: 640px) {
-  .container {
-    padding: 0 20px;
-  }
-}
-
-.ink-divider {
-  border: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--border-hairline) 8%,
-    var(--border-hairline) 92%,
-    transparent 100%
-  );
-  margin: 0;
-}
-
-/* ==========================================================================
-   Section Headers
-   ========================================================================== */
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.section-header__left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.section-title {
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--ink-primary);
-}
-
-.section-subtitle {
-  font-size: 0.875rem;
-  color: var(--ink-muted);
-  margin-left: 6px;
-}
-
-.section-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-  transition: color 0.2s ease, transform 0.2s ease;
-  white-space: nowrap;
-}
-
-.section-more:hover {
-  color: var(--vermilion);
-}
-
-.section-more:hover .section-more__arrow {
-  transform: translateX(3px);
-}
-
-.section-more__arrow {
-  transition: transform 0.2s ease;
-}
-
-/* ==========================================================================
-   Rice-Paper Card with Four-Corner Architectural Brackets & Specular Tracking
-   ========================================================================== */
-
-@property --specular-opacity {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
-.paper-card {
-  --mx: 50%;
-  --my: 50%;
-  --specular-opacity: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 26px 28px;
-  background-color: var(--bg-card);
-  background-image:
-    radial-gradient(
-      280px circle at var(--mx) var(--my),
-      rgb(var(--specular-card-rgb) / calc(var(--specular-card-alpha) * var(--specular-opacity))) 0%,
-      rgb(var(--specular-card-tint-rgb) / calc(var(--specular-card-tint-alpha) * var(--specular-opacity))) 42%,
-      transparent 74%
-    ),
-    linear-gradient(
-      135deg,
-      rgb(var(--specular-card-rgb) / calc(0.24 * var(--specular-opacity))) 0%,
-      transparent 48%
-    );
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  transition:
-    --specular-opacity 0.32s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease,
-    background-color 0.28s ease,
-    box-shadow 0.28s ease;
-}
-
-.paper-card:hover {
-  --specular-opacity: 1;
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-  background-color: var(--bg-card-hover);
-  box-shadow:
-    0 14px 34px rgba(31, 30, 28, 0.068),
-    0 2px 6px rgba(31, 30, 28, 0.03),
-    inset 0 1px 0 var(--specular-card-rim);
-}
-
-html[data-theme='dark'] .paper-card:hover {
-  box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.42),
-    0 2px 8px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 var(--specular-card-rim);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paper-card:hover {
-    transform: none;
-  }
-}
-
-/* Delicate corner brackets (┌ ┐ └ ┘) inspired by traditional bookplates & bk.png */
-.paper-card::before,
-.paper-card::after,
-.paper-card__corners::before,
-.paper-card__corners::after {
-  content: '';
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  pointer-events: none;
-  transition: border-color 0.25s ease;
-}
-
-.paper-card::before {
-  top: 7px;
-  left: 7px;
-  border-top: 1px solid var(--corner-mark);
-  border-left: 1px solid var(--corner-mark);
-}
-
-.paper-card::after {
-  top: 7px;
-  right: 7px;
-  border-top: 1px solid var(--corner-mark);
-  border-right: 1px solid var(--corner-mark);
-}
-
-.paper-card__corners {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.paper-card__corners::before {
-  bottom: 7px;
-  left: 7px;
-  border-bottom: 1px solid var(--corner-mark);
-  border-left: 1px solid var(--corner-mark);
-}
-
-.paper-card__corners::after {
-  bottom: 7px;
-  right: 7px;
-  border-bottom: 1px solid var(--corner-mark);
-  border-right: 1px solid var(--corner-mark);
-}
-
-.paper-card:hover::before,
-.paper-card:hover::after,
-.paper-card:hover .paper-card__corners::before,
-.paper-card:hover .paper-card__corners::after {
-  border-color: var(--vermilion-border);
-}
-
-/* ==========================================================================
-   Buttons & Pills
-   ========================================================================== */
-
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: var(--radius-pill);
-  font-size: 0.92rem;
-  font-weight: 500;
-  line-height: 1.2;
-  transition: all 0.22s ease;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.pill-btn--ink {
-  background: var(--btn-ink-bg);
-  color: var(--btn-ink-fg);
-  border: 1px solid transparent;
-  box-shadow: 0 4px 14px rgba(31, 30, 28, 0.14);
-}
-
-.pill-btn--ink:hover {
-  background: var(--btn-ink-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(31, 30, 28, 0.18);
-}
-
-.pill-btn--paper {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 1px 0 var(--glass-specular);
-}
-
-.pill-btn--paper:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-card-hover);
-  transform: translateY(-1px);
-}
-
-.pill-btn--ghost {
-  background: transparent;
-  color: var(--ink-muted);
-  border: 1px solid transparent;
-  padding: 10px 14px;
-}
-
-.pill-btn--ghost:hover {
-  color: var(--ink-primary);
-  background: var(--bg-subtle);
-}
-
-/* Tag chip */
-.ink-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--ink-muted);
-  background: var(--bg-subtle);
-  border: 1px solid transparent;
-  transition: all 0.2s ease;
-}
-
-/* ==========================================================================
-   Article Prose & Shiki Dual-Theme Code Blocks
-   ========================================================================== */
-
+/* Reading pages */
 .prose {
-  font-size: 1rem;
-  line-height: 1.88;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.96;
   color: var(--ink-secondary);
   word-break: break-word;
 }
 
 .prose > * + * {
-  margin-top: 1.35em;
+  margin-top: 1.4em;
 }
 
 .prose h2 {
-  font-size: 1.48rem;
-  margin-top: 2.4em;
-  margin-bottom: 0.7em;
-  padding-bottom: 0.42em;
+  font-size: 1.62rem;
+  font-weight: 700;
+  font-family: var(--font-serif);
+  margin-top: 2.55em;
+  margin-bottom: 0.75em;
+  padding-bottom: 0.5em;
   border-bottom: 1px solid var(--border-hairline);
-  scroll-margin-top: 96px;
+  scroll-margin-top: 104px;
 }
 
 .prose h3 {
-  font-size: 1.18rem;
-  margin-top: 1.85em;
+  font-size: 1.24rem;
+  font-family: var(--font-serif);
+  font-weight: 670;
+  margin-top: 2em;
   margin-bottom: 0.5em;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 104px;
 }
 
 .prose h4 {
-  font-size: 1.04rem;
-  margin-top: 1.5em;
-  scroll-margin-top: 96px;
+  font-size: 1.06rem;
+  margin-top: 1.6em;
+  scroll-margin-top: 104px;
 }
 
 .prose p {
@@ -556,16 +210,18 @@ html[data-theme='dark'] .paper-card:hover {
 }
 
 .prose li::marker {
-  color: var(--ink-faint);
+  color: var(--vermilion);
 }
 
 .prose blockquote {
-  margin: 1.6em 0;
-  padding: 0.85em 1.25em;
-  border-left: 2.5px solid var(--vermilion);
-  background: var(--bg-subtle);
+  position: relative;
+  margin: 1.8em 0;
+  padding: 1.1em 1.4em 1.1em 1.6em;
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--vermilion);
+  background: var(--bg-card);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-family: var(--font-serif);
 }
 
@@ -582,7 +238,7 @@ html[data-theme='dark'] .paper-card:hover {
 
 .prose :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.84em;
   padding: 0.16em 0.42em;
   border-radius: 5px;
   background: var(--bg-code-inline);
@@ -591,20 +247,20 @@ html[data-theme='dark'] .paper-card:hover {
 }
 
 .prose pre.astro-code {
-  margin: 1.6em 0;
-  padding: 18px 22px;
+  margin: 1.7em 0;
+  padding: 19px 22px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-code) !important;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.68;
+  font-size: 0.83rem;
+  line-height: 1.7;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 html[data-theme='dark'] .prose pre.astro-code {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 html[data-theme='dark'] .astro-code,
@@ -625,7 +281,7 @@ html[data-theme='dark'] .astro-code span {
   width: 100%;
   border-collapse: collapse;
   margin: 1.6em 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   display: block;
   overflow-x: auto;
 }
@@ -644,8 +300,35 @@ html[data-theme='dark'] .astro-code span {
   background: var(--bg-subtle);
 }
 
-/* Focus visibility */
-:focus-visible {
-  outline: 2px solid var(--vermilion);
-  outline-offset: 3px;
+/* ==========================================================================
+   Responsive & Motion Preferences
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .container {
+    padding-inline: 20px;
+  }
+
+  .prose {
+    font-size: 1.015rem;
+    line-height: 1.92;
+  }
+
+  .prose h2 {
+    font-size: 1.42rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

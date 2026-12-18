@@ -1,39 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SealStamp from '../components/SealStamp.astro';
+import Pixel from '../components/Pixel.astro';
 ---
-
-<BaseLayout title="寻页未果 · 坤舆格物轩">
-  <section class="not-found">
-    <div class="container not-found__inner">
-      <SealStamp char="空" variant="outline" size="lg" />
-      <h1 class="not-found__title">山重水复，此页未寻</h1>
-      <p class="not-found__desc">你访问的路径或许已经迁走，不妨回到首页重新翻阅。</p>
-      <a href="/" class="pill-btn pill-btn--ink">回到首页</a>
+<BaseLayout title="404 · 列车开过站了 · 坤舆格物轩">
+  <section class="lost">
+    <div class="sign">
+      <img src="/rail/train.svg" width="72" height="64" alt="" />
+      <div class="rail-code">KY 404</div>
+      <h1>好像坐过站了</h1>
+      <p>线路图上找不到这一站，换一班车吧。</p>
+      <a href="/" class="pixel-btn">回到站台</a>
+      <a href="/posts/" class="pixel-btn pale"><Pixel name="map" color="#68bb90" light="#78b6e7"/>随笔地图</a>
     </div>
   </section>
 </BaseLayout>
-
 <style>
-  .not-found {
-    padding: 120px 0 80px;
-  }
-
-  .not-found__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 16px;
-  }
-
-  .not-found__title {
-    font-size: 1.9rem;
-    letter-spacing: 0.06em;
-  }
-
-  .not-found__desc {
-    color: var(--ink-muted);
-    margin-bottom: 10px;
-  }
+  .lost { min-height:calc(100dvh - var(--nav-height) - 72px); display:grid; place-items:center; padding:26px 16px; }
+  .sign { width:min(500px,100%); background:var(--station); border:3px solid var(--edge); box-shadow:0 6px 0 var(--edge); text-align:center; padding:45px 15px; }
+  img { margin:0 auto 15px; }
+  .rail-code { font-size:24px; color:var(--vermilion); }
+  h1 { font:clamp(29px,5vw,44px)/1.3 var(--pixel); margin-top:8px; }
+  p { font-size:16px; margin:16px 0 23px; }
+  .pixel-btn { margin:3px; }
 </style>

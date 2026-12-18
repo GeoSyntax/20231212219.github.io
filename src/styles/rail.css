@@ -1,0 +1,79 @@
+/* The enamel signs, stamped paper and pixel letterforms of the coast line. */
+:root {
+  --pixel: 'Kunyu Signs', 'Fusion Pixel 12px Proportional SC', var(--font-sans);
+  --arcade: 'Silkscreen', 'DM Mono', monospace;
+  --nav-height: 72px;
+  --navy: #132944;
+  --station: #fffaf0;
+  --bg-paper: #faf5e5;
+  --bg-paper-deep: #ece3cd;
+  --bg-card: #fffdf3;
+  --bg-subtle: #1636500d;
+  --ink-primary: #152b43;
+  --ink-secondary: #28445a;
+  --ink-muted: #536677;
+  --ink-faint: #76838a;
+  --vermilion: #b53522;
+  --border-hairline: #19304724;
+  --border-strong: #1b354e4a;
+  --accent: #ffcc56;
+  --edge: #132944;
+  --dot: #345b7a18;
+  --stamp: #c44227;
+}
+html[data-theme='dark'] {
+  --bg-paper: #101d32;
+  --bg-paper-deep: #192a45;
+  --bg-card: #162840;
+  --bg-subtle: #a2caf018;
+  --ink-primary: #fff5d8;
+  --ink-secondary: #e4e6ea;
+  --ink-muted: #a9c0d5;
+  --ink-faint: #8faac6;
+  --vermilion: #ff947b;
+  --border-strong: #abc2db66;
+  --station: #13213a;
+  --edge: #071329;
+  --dot: #acdaff11;
+  --stamp: #ffa282;
+}
+body:not(.at-coast):not(:has(.article-page)) {
+  background-image: radial-gradient(var(--dot) .95px, transparent 1px);
+  background-size: 14px 14px;
+}
+main { min-width: 0; }
+button { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 4px; }
+.skip-link { position: fixed; top: -8rem; left: 12px; z-index: 200; padding: 10px 18px; background: var(--station); }
+.skip-link:focus { top: 10px; }
+.reading-progress { position: fixed; top: calc(var(--nav-height) - 3px); left: 0; width: 100%; height: 3px; background: #ff512e; transform-origin: left center; transform: scaleX(0); z-index: 80; }
+.pixel-btn {
+  --key-bg: var(--accent);
+  --key-shadow: #cd782f;
+  color: var(--navy);
+  background: var(--key-bg);
+  font: 600 15px/1.4 var(--font-sans);
+  border: 2px solid var(--navy);
+  box-shadow: 0 3px 0 var(--navy), inset 0 -3px 0 var(--key-shadow), inset 0 2px 0 #ffffff91;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: transform .15s steps(2);
+}
+.pixel-btn.pale { --key-bg: #fffbed; --key-shadow: #dacfb6; }
+.pixel-btn:hover { transform: translateY(-2px); }
+.pixel-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy),inset 0 -3px 0 var(--key-shadow); }
+.rail-title { font: 400 clamp(32px,4vw,52px)/1.25 var(--pixel); -webkit-text-stroke: .7px; letter-spacing: .035em; }
+.rail-code { font: 400 14px/1.45 var(--arcade); color: var(--ink-muted); }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
+@media(max-width:850px) {
+  :root { --nav-height: 60px; }
+}
+@media print { .station-header, .terminus, .reading-progress { display:none !important; } }
+
+@media (max-height:530px) and (orientation:landscape) { :root { --nav-height: 48px; } }

@@ -1,0 +1,85 @@
+---
+import { estimateReadingTime, formatChineseDate, type PostEntry } from '../utils/posts';
+import { sceneFor, stationName } from '../utils/rail';
+import Pixel from './Pixel.astro';
+interface Props { post: PostEntry; number: number }
+const { post, number } = Astro.props;
+const id = 'KY' + String(number).padStart(3, '0');
+const station = stationName(post.id, post.data.tags[0]);
+const date = formatChineseDate(post.data.date);
+const { minutes } = estimateReadingTime(post.body);
+---
+<article class="ticket" data-stamp={post.id} data-title={post.data.title} data-no={number} data-stop={sceneFor(number)} data-date={date} data-station={station}>
+  <div class="stripe">
+    <span>坤舆铁道</span><span class="serial">{id}</span>
+  </div>
+  <div class="paper">
+    <div class="to">
+      <span>海风站</span><span class="line"><Pixel name="arrow" size={20} /></span><span>{station}</span>
+    </div>
+    <div class="details"><span>{date}</span><span>约 {minutes} 分钟</span></div>
+    <a class="subject" href={'/posts/'+post.id+'/'}>{post.data.title}</a>
+    <p>{post.data.summary}</p>
+    <span class="stamp" aria-label="已盖章">已读</span>
+  </div>
+  <div class="tear"></div>
+  <div class="stub">
+    <div class="barcode" aria-hidden="true"></div>
+    <button class="save" type="button" hidden>保存车票</button>
+    <a class="pixel-btn" href={'/posts/'+post.id+'/'}><span class="normal">开始阅读</span><span class="again">再读一次</span><Pixel name="arrow" size={16}/></a>
+  </div>
+</article>
+<script>
+  import { saveTicket } from '../utils/saveTicket';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.ticket .save')) {
+    button.hidden = false;
+    button.addEventListener('click',() => saveTicket(button.closest<HTMLElement>('.ticket')!,button));
+  }
+</script>
+<style>
+  .save { display:none; cursor:pointer; color:var(--navy); border:0; border-bottom:1px solid; background:none; padding:3px 0; font-size:14px; }
+  .is-stamped .save { display:inline-block; }
+  .is-stamped .barcode { display:none; }
+  .save:hover { color:#b4351b; }
+  .ticket {
+    background:#fffbec; color:#142c44;
+    border:2.5px solid var(--navy); box-shadow:0 4px 0 var(--edge);
+    border-radius:7px; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .stripe, .stub, .details, .to { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .stripe { background:#ffcf5c; padding:10px 22px; font:22px/1.25 var(--pixel); border-bottom:2px solid; letter-spacing:.06em; }
+  .serial { font:19px/1 var(--arcade); }
+  .paper { position:relative; padding:21px 22px 18px; flex:1; }
+  .to { font:clamp(25px,2.2vw,36px)/1.25 var(--pixel); white-space:nowrap; }
+  .line { display:flex; align-items:center; flex:1; }
+  .line::before { content:''; background:var(--navy); height:2px; flex:1; margin-right:-4px; }
+  .details { margin:11px 0 17px; color:#45596c; font:14px/1.45 var(--font-mono),var(--font-sans); padding-bottom:15px; border-bottom:1px solid #20324940; }
+  .subject { display:block; font:700 clamp(17px,1.3vw,22px)/1.59 var(--font-sans); }
+  .subject:hover { text-decoration:underline; text-underline-offset:4px; }
+  p { margin-top:10px; color:#405368; font-size:14px; line-height:1.78; }
+  .tear { margin-inline:0; height:11px; background:
+    radial-gradient(circle at left center,var(--edge) 6px,transparent 7px),
+    radial-gradient(circle at right center,var(--edge) 6px,transparent 7px),
+    repeating-linear-gradient(90deg,#574f456e 0 6px,transparent 6px 11px) center / 100% 2px no-repeat;
+  }
+  .stub { padding:15px 22px 19px; gap:18px; }
+  .barcode { height:37px; flex:1; max-width:140px; opacity:.88; background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 4px,var(--navy) 4px 5px,transparent 5px 7px,var(--navy) 7px 11px,transparent 11px 14px,var(--navy) 14px 15px,transparent 15px 16px,var(--navy) 16px 19px,transparent 19px 21px,var(--navy) 21px 22px,transparent 22px 26px); }
+  .stamp, .again, .is-stamped .normal { display:none; }
+  .is-stamped .again { display:inline; }
+  .stamp {
+    position:absolute; z-index:2; right:45%; bottom:-35px; pointer-events:none;
+    width:52px; height:52px; color:#be371f; background:#fff9edeb; font:18px var(--pixel); border:4px double;
+    border-radius:50%; transform:rotate(-16deg); place-items:center;
+  }
+  .is-stamped .stamp { display:grid; }
+  @media (max-width:600px) {
+    .paper { padding:12px 17px; }
+    .stripe { font-size:18px; padding:7px 17px; }
+    .subject { font-size:16px; }
+    .details { font-size:13px; margin:8px 0; padding-bottom:8px; }
+    .stub { padding:9px 17px 14px; }
+    p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.6; }
+    .pixel-btn { font-size:14px; padding:8px 12px 10px; }
+    .stamp { width:51px; height:51px; font-size:18px; right:43%; }
+  }
+</style>

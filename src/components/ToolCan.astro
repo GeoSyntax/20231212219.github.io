@@ -1,0 +1,48 @@
+---
+interface Props { index: number }
+const { index } = Astro.props;
+const variants = [
+  ['#ff7044','#ba3924','#ffe180'], ['#49ccab','#278782','#dcff82'], ['#f4c544','#d57831','#fffbe1'],
+  ['#ff93b7','#cd5075','#fff0b4'], ['#72befc','#386fbe','#fff8c4'], ['#ae95eb','#664da2','#fff094'],
+];
+const [body, dark, light] = variants[index];
+---
+<svg aria-hidden="true" viewBox="0 0 40 60" shape-rendering="crispEdges" fill="#182d42">
+  <path d="M6 1h28v5h-1v2h2v2h2v42h-2v2h-1v4H6v-4H5v-2H3V10h2V8h2V6H6z"/>
+  <path fill="#fdf9e9" d="M8 3h24v2H8zm0 51h24v2H8z"/>
+  <path fill="#a2b2b5" d="M25 3h7v2h-7zM11 54h21v2H11z"/>
+  <path fill={body} d="M9 7h22v2h2v2h2v40h-2v1H7v-1H5V11h2V9h2z"/>
+  <path fill={dark} d="M9 7h22v2h2v2h2v40h-2v1H7v-1H5v-2h23V11h-2V9H9z"/>
+  <path fill={light} d="M8 11h4v5h-2v5H8zm6-1h4v2h-4zm-6 33h2v4H8zM13 44h14v2H13z"/>
+  <path fill="#ffffff" opacity=".6" d="M31 14h1v33h-1zM6 17h1v24H6z"/>
+  <path fill="#fff9e6" d="M15 18h10v2h4v3h2v4h1v6h-2v4h-3v2h-4v1h-8v-2h-4v-3H9v-3H8v-6h2v-4h2v-2h3z"/>
+  {index === 0 && <g>
+    <path d="M16 21h8v2h2v2h2v8h-2v2h-2v2h-8v-2h-2v-2h-2v-8h2v-2h2z"/>
+    <path fill="#ffcf64" d="M17 23h6v2h2v2h1v5h-2v2h-8v-2h-2v-6h2v-2h1z"/>
+    <path d="M19 24h2v5h3v2h-5z"/>
+  </g>}
+  {index === 1 && <g>
+    <path d="M19 21h2v3h5v2h2v2h2v4h-2v2h-2v1H14v-1h-2v-2h-2v-4h2v-2h2v-2h5z"/>
+    <path fill="#77edc5" d="M14 26h12v7H14z"/>
+    <path d="M16 28h2v3h-2zm6 0h2v3h-2z"/>
+    <path fill="#f86442" d="M18 20h4v3h-4z"/>
+  </g>}
+  {index === 2 && <g>
+    <path d="M19 21h2v2h4v2h2v3h2v2h-2v3h-2v2h-4v2h-2v-2h-4v-2h-2v-3h-2v-2h2v-3h2v-2h4z"/>
+    <path fill="#8bd5ba" d="M16 25h8v2h1v5h-2v1h-6v-1h-2v-5h1z"/>
+    <path d="M19 28h2v2h-2zM21 26h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2z"/>
+  </g>}
+  {index === 3 && <g>
+    <path d="M15 21h2v2h2v2h2v-2h2v-2h2v2h-2v2h4v1h1v9H12v-9h1v-1h4v-2h-2z"/>
+    <path fill={body} d="M14 27h12v6H14z"/>
+    <path d="M16 28h2v3h-2zm6 0h2v3h-2z"/>
+  </g>}
+  {index === 4 && <g>
+    <path d="M14 21h2v1h2v2h2v1h2v2h2v1h2v2h2v2h-6v3h-2v2h-2v-2h-1v-3h-1v-2h-1v-3h-1z"/>
+    <path fill={body} d="M16 24h2v2h2v1h2v2h2v1h-4v3h-1v-3h-1v-3h-2z"/>
+  </g>}
+  {index === 5 && <g>
+    <path d="M14 23h2v-2h2v2h4v-2h2v2h2v3h2v2h-2v3h2v2h-2v2h-2v2h-2v-2h-4v2h-2v-2h-2v-2h-2v-2h2v-3h-2v-2h2z"/>
+    <path fill={body} d="M16 25h8v8h-8z"/><path d="M18 27h4v4h-4z"/>
+  </g>}
+</svg>

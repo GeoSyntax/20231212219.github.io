@@ -1,0 +1,72 @@
+---
+import Pixel from './Pixel.astro';
+
+// Lettered on a 12-row grid so the name reads the same before and after font loading.
+const letters: Record<string, string[]> = {
+  G: ['01111110','11111111','11000011','11000000','11001111','11001111','11000011','11000011','11111111','01111110'],
+  e: ['0000000','0000000','0000000','0111110','1111111','1100011','1111111','1100000','1111111','0111110'],
+  S: ['0111110','1111111','1100011','1100000','1111110','0111111','0000011','1100011','1111111','0111110'],
+  n: ['0000000','0000000','0000000','1101110','1111111','1100011','1100011','1100011','1100011','1100011'],
+  t: ['000000','011000','011000','111111','111111','011000','011000','011001','011111','001110'],
+  x: ['0000000','0000000','0000000','1100011','1100011','0110110','0011100','0110110','1100011','1100011'],
+  H: ['1100011','1100011','1100011','1100011','1111111','1111111','1100011','1100011','1100011','1100011'],
+  i: ['11','11','00','11','11','11','11','11','11','11'],
+  ',': ['000','000','000','000','000','000','000','011','011','011','110','100'],
+  ' ': ['000'],
+  I: ['111111','111111','001100','001100','001100','001100','001100','001100','111111','111111'],
+  "'": ['011','011','010','100'],
+  m: ['0000000000','0000000000','0000000000','1111101110','1111111111','1100110011','1100110011','1100110011','1100110011','1100110011'],
+  a: ['0000000','0000000','0000000','0111110','0111111','0000011','0111111','1100011','1111111','0111011'],
+  o: ['0000000','0000000','0000000','0111110','1111111','1100011','1100011','1100011','1111111','0111110'],
+  y: ['0000000','0000000','0000000','1100011','1100011','1100011','1100011','1111111','0111111','0000011','0111111','0111110'],
+  '!': ['11','11','11','11','11','11','11','00','11','11'],
+};
+let x = 2;
+let path = '';
+for (const char of "Hi, I'm GeoSyntax!") {
+  const rows = letters[char];
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/1+/g)) {
+      const n = run[0].length;
+      path += 'M' + (x + run.index!) + ' ' + (2 + y) + 'h' + n + 'v1h-' + n + 'z';
+    }
+  });
+  x += rows[0].length + 1.65;
+}
+---
+<h1 aria-label="Hi, I'm GeoSyntax!">
+  <span class="sparkles left" aria-hidden="true"><Pixel name="star" size={38} /><i></i></span>
+  <svg class="hello" viewBox={'0 0 ' + (x+2) + ' 17'} role="img" aria-label="Hi, I'm GeoSyntax!" shape-rendering="crispEdges">
+    <path d={path} fill="none" stroke="#10263e" stroke-width="1.7" transform="translate(.35 1.2)" />
+    <path d={path} fill="none" stroke="#10263e" stroke-width="1.45" />
+    <path d={path} fill="#ffd37d" transform="translate(0 .45)" />
+    <path d={path} fill="#fffbea" />
+  </svg>
+  <span class="sparkles right" aria-hidden="true"><Pixel name="star" size={35} color="#ffdb5b"/><i></i></span>
+</h1>
+<style>
+  h1 {
+    position: relative;
+    width: min(52vw, 92cqh, 920px);
+    max-width: 80vw;
+    margin-inline: auto;
+    color: #122a43;
+  }
+  .hello { width:100%; height:auto; overflow: visible; }
+  .sparkles {
+    position: absolute;
+    width: 7.3%;
+    top: 26%;
+    filter: drop-shadow(2px 3px 0 #fffae0);
+    animation: flicker 3s ease-in-out infinite;
+  }
+  .sparkles :global(svg) { width: 100%; height: auto; }
+  .sparkles i { position: absolute; height: 32%; width: 32%; background: #fffce6; top: -38%; right: -32%; clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%); }
+  .left { left: -10%; }
+  .right { right: -10%; top:38%; animation-delay:-1.8s; }
+  .right i { left:-20%; top:100%; }
+  @keyframes flicker { 50% { transform: translateY(-4px) scale(.88); } }
+  @container platform (max-aspect-ratio: 137/100) { h1 { width:min(68cqw, 71cqh); } }
+  @container platform (max-aspect-ratio: 71/100) { h1 { width:78cqw; } }
+  @container platform (height < 420px) { h1 { width:min(44cqw,73cqh); } }
+</style>

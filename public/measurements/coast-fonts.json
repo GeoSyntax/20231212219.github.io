@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-18",
+  "browser": "Chrome",
+  "theme": "light",
+  "browserCache": false,
+  "source": "local production preview",
+  "samples": [
+    {
+      "width": 390,
+      "height": 844,
+      "round": 1,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 393924
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "round": 1,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 393924
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "round": 2,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 393924
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "round": 2,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 393924
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "round": 3,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 393924
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "round": 3,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 393924
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 1,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 432058
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 1,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 432058
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 2,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 432058
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 2,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 432058
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 3,
+      "group": "fontsource",
+      "fonts": 11,
+      "encodedBodyBytes": 1092820,
+      "fontBytes": [
+        602304,
+        76324,
+        58428,
+        57740,
+        57460,
+        56264,
+        52796,
+        52228,
+        45992,
+        24880,
+        8404
+      ],
+      "customFonts": 0,
+      "imageBytes": 432058
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "round": 3,
+      "group": "station",
+      "fonts": 3,
+      "encodedBodyBytes": 86764,
+      "fontBytes": [
+        54608,
+        23752,
+        8404
+      ],
+      "customFonts": 2,
+      "imageBytes": 432058
+    }
+  ]
+}

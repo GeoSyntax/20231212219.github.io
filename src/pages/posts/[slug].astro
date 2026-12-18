@@ -1,353 +1,213 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import InkCover from '../../components/InkCover.astro';
-import SealStamp from '../../components/SealStamp.astro';
-import {
-  getPublishedPosts,
-  formatChineseDate,
-  estimateReadingTime,
-} from '../../utils/posts';
+import PunchTicket from '../../components/PunchTicket.astro';
+import TimingBench from '../../components/TimingBench.astro';
+import Pixel from '../../components/Pixel.astro';
+import { getPublishedPosts, formatChineseDate, estimateReadingTime } from '../../utils/posts';
+import { stationName, scenes, sceneFor } from '../../utils/rail';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   return posts.map((post, index) => ({
     params: { slug: post.id },
     props: {
-      post,
-      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
-      nextPost: index > 0 ? posts[index - 1] : null,
+      post, stopIndex: sceneFor(posts.length - index),
+      issueNo: String(posts.length - index).padStart(3,'0'),
+      prevPost: posts[index + 1] || null,
+      nextPost: posts[index - 1] || null,
     },
   }));
 }
-
-const { post, prevPost, nextPost } = Astro.props;
+const { post, issueNo, stopIndex, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const { minutes, words } = estimateReadingTime(post.body);
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3);
+const station = stationName(post.id, post.data.tags[0]);
+const [sx,sy] = scenes[stopIndex];
+const mapUrl = '/posts/?station=' + encodeURIComponent(post.id);
+const networkPart = post.id.match(/^network-(\d+)-/)?.[1];
+const inSeries = (p?: typeof post | null) => Boolean(networkPart && p?.id.startsWith('network-'));
 ---
-
-<BaseLayout
-  title={`${post.data.title} · 坤舆格物轩`}
-  description={post.data.summary}
-  showProgress={true}
->
-  <article class="article-page">
-    <div class="container">
-      <!-- Breadcrumb -->
-      <nav class="breadcrumb" aria-label="面包屑导航">
-        <a href="/">首页</a>
-        <span aria-hidden="true">/</span>
-        <a href="/posts/">随笔</a>
-      </nav>
-
-      <!-- Article Header -->
-      <header class="article-header">
-        <h1 class="article-title">{post.data.title}</h1>
-
-        <div class="article-meta">
-          <time datetime={post.data.date.toISOString()}>
-            {formatChineseDate(post.data.date)}
-          </time>
-          <span class="meta-dot" aria-hidden="true">·</span>
-          <span>约 {words} 字</span>
-          <span class="meta-dot" aria-hidden="true">·</span>
-          <span>阅读约 {minutes} 分钟</span>
+<BaseLayout title={post.data.title + ' · 坤舆格物轩'} description={post.data.summary} showProgress>
+  <article class="article-page container">
+    <header class="boarding">
+      <div class="intro">
+        <nav aria-label="当前位置" class="route">
+          <a href={mapUrl}><Pixel name="map" color="#74cd96" light="#75beea" />随笔地图</a>
+          <Pixel name="arrow" size={16} />
+          <span>KY{issueNo} · {station}</span>
+        </nav>
+        <h1>{post.data.title}</h1>
+        <div class="byline">
+          <a href="/about/">GeoSyntax</a>
+          <time datetime={post.data.date.toISOString()}>{formatChineseDate(post.data.date)}</time>
+          <span>约 {words} 字</span><span>阅读 {minutes} 分钟</span>
         </div>
-
-        <div class="article-tags">
-          {post.data.tags.map((tag) => (
-            <a href={`/posts/?tag=${encodeURIComponent(tag)}`} class="ink-tag article-tag-link">
-              {tag}
-            </a>
-          ))}
-        </div>
-
-        <InkCover slug={post.id} cover={post.data.cover} variant="banner" />
-      </header>
-
-      <hr class="ink-divider article-rule" />
-
-      <!-- Main Body + Desktop Sticky TOC -->
-      <div class:list={['article-layout', { 'has-toc': tocHeadings.length > 0 }]}>
-        <div class="article-main">
-          <div class="prose">
-            <Content />
-          </div>
-
-          <div class="article-colophon">
-            <SealStamp char="印" variant="outline" size="sm" />
-            <span>完笔于坤舆格物轩 · 感谢阅读</span>
-          </div>
-
-          <!-- Prev / Next Navigation -->
-          <nav class="article-nav" aria-label="上一篇与下一篇">
-            {prevPost ? (
-              <a href={`/posts/${prevPost.id}/`} class="paper-card nav-card nav-card--prev">
-                <span class="paper-card__corners" aria-hidden="true"></span>
-                <span class="nav-card__label">← 上一篇</span>
-                <span class="nav-card__title">{prevPost.data.title}</span>
-              </a>
-            ) : (
-              <div class="nav-card-spacer"></div>
-            )}
-
-            {nextPost ? (
-              <a href={`/posts/${nextPost.id}/`} class="paper-card nav-card nav-card--next">
-                <span class="paper-card__corners" aria-hidden="true"></span>
-                <span class="nav-card__label">下一篇 →</span>
-                <span class="nav-card__title">{nextPost.data.title}</span>
-              </a>
-            ) : (
-              <div class="nav-card-spacer"></div>
-            )}
-          </nav>
-        </div>
-
-        {tocHeadings.length > 0 && (
-          <aside class="article-toc" aria-label="文章目录">
-            <div class="article-toc__sticky">
-              <div class="article-toc__title">
-                <SealStamp char="目" variant="outline" size="sm" />
-                <span>目录</span>
-              </div>
-              <ul class="article-toc__list">
-                {tocHeadings.map((h) => (
-                  <li class:list={['toc-item', { 'toc-item--sub': h.depth === 3 }]}>
-                    <a href={`#${h.slug}`} class="toc-link" data-toc-slug={h.slug}>
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        )}
       </div>
+      <a class="postage" href={mapUrl} aria-label={'回到' + station}>
+        {post.data.cover ? <img src={post.data.cover} alt="" width="250" height="150" /> : (
+          <svg aria-hidden="true" viewBox={[sx,sy,360,280].join(' ')} width="360" height="280">
+            <image href="/rail/islands.webp" width="1536" height="1024" />
+          </svg>
+        )}
+        <span>KY{issueNo} · {station}</span>
+      </a>
+    </header>
+    <div class="toolbar">
+      <div class="tags">
+        {post.data.tags.map(tag => <a href={'/posts/?tag='+encodeURIComponent(tag)}>#{tag}{tag==='网络手记' && networkPart ? ' · '+networkPart : ''}</a>)}
+      </div>
+      <button id="copy-link" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span id="copy-link-label" aria-live="polite">复制链接</span>
+      </button>
+    </div>
+    <input class="copy-fallback" type="text" aria-label="文章链接，请复制" readonly hidden />
+    {toc.length > 0 && (
+      <details class="mobile-toc">
+        <summary>本文目录 · {toc.length} 节</summary>
+        {toc.map(h => <a class:list={{'sub':h.depth===3}} href={'#'+h.slug}>{h.text}</a>)}
+      </details>
+    )}
+    <div class:list={['article-layout', { 'with-toc': toc.length > 0 }]}>
+      <div class="article-main">
+        <div class="prose"><Content /></div>
+        {post.id==='network-02-curl-timing' && <TimingBench/>}
+        <PunchTicket post={post} issueNo={issueNo} stopIndex={stopIndex} />
+        <nav class="neighbors" aria-label="上一篇与下一篇">
+          {prevPost && <a href={'/posts/'+prevPost.id+'/'}><small>{inSeries(prevPost) ? '← 网络手记 · 下一站' : '← 较早一篇'}</small>{prevPost.data.title}</a>}
+          {nextPost && <a class="newer" href={'/posts/'+nextPost.id+'/'}><small>{inSeries(nextPost) ? '网络手记 · 上一站 →' : '较新一篇 →'}</small>{nextPost.data.title}</a>}
+        </nav>
+      </div>
+      {toc.length > 0 && (
+        <aside class="article-toc">
+          <h2><Pixel name="book" color="#ffcc54" />本文目录</h2>
+          <nav aria-label="本文目录">
+            {toc.map(h => <a class:list={['toc-link',{sub:h.depth===3}]} data-toc-slug={h.slug} href={'#'+h.slug}>{h.text}</a>)}
+          </nav>
+        </aside>
+      )}
     </div>
   </article>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    const links = Array.from(document.querySelectorAll('.toc-link'));
-    if (!links.length) return;
-
-    const headings = links
-      .map((link) => document.getElementById(link.getAttribute('data-toc-slug') || ''))
-      .filter(Boolean);
-
-    if (!headings.length) return;
-
-    const setActive = (id) => {
-      links.forEach((link) => {
-        link.classList.toggle('is-active', link.getAttribute('data-toc-slug') === id);
-      });
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting);
-        if (visible?.target?.id) {
-          setActive(visible.target.id);
-        }
-      },
-      { rootMargin: '-90px 0px -65% 0px', threshold: 0 }
-    );
-
-    headings.forEach((el) => observer.observe(el));
-    setActive(headings[0].id);
-  })();
+<script>
+  const links = [...document.querySelectorAll<HTMLElement>('.toc-link')];
+  const headings = links.map(link => document.getElementById(link.dataset.tocSlug!));
+  const menu = document.querySelector<HTMLElement>('.article-toc nav');
+  let current = -1;
+  function locate() {
+    let active = 0;
+    for (let i = 0; i < headings.length; i++) {
+      if ((headings[i]?.getBoundingClientRect().top ?? Infinity) <= 135) active = i;
+    }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = links.length - 1;
+    if (current === active) return;
+    current = active;
+    for (const [i,link] of links.entries()) {
+      link.classList.toggle('is-active', active === i);
+      if (i === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    const here = links[active];
+    if (here && menu && menu.clientHeight) {
+      const top = here.offsetTop;
+      if (top < menu.scrollTop || top + here.offsetHeight > menu.scrollTop + menu.clientHeight) {
+        menu.scrollTop = top - menu.clientHeight / 3;
+      }
+    }
+  }
+  if (links.length) {
+    window.addEventListener('scroll',locate,{passive:true});
+    document.fonts.ready.then(locate);
+    locate();
+  }
+  const button = document.querySelector<HTMLButtonElement>('#copy-link')!;
+  const label = button.querySelector('span')!;
+  let ticker = 0;
+  button.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copied = true;
+    } catch {
+      const input = document.querySelector<HTMLInputElement>('.copy-fallback')!;
+      input.value = location.href;
+      input.hidden = false;
+      input.select();
+      input.addEventListener('blur', () => input.hidden = true, { once: true });
+    }
+    label.textContent = copied ? '链接已复制' : '请手动复制';
+    clearTimeout(ticker);
+    ticker = window.setTimeout(() => label.textContent='复制链接', 2200);
+  });
 </script>
 
 <style>
-  .article-page {
-    padding-top: 36px;
+  .article-page { padding-top:clamp(28px,4vw,60px); padding-bottom:54px; }
+  .boarding,.article-layout.with-toc { display:grid; grid-template-columns:minmax(0,780px) 246px; gap:56px; justify-content:space-between; }
+  .boarding { align-items:center; }
+  .route,.byline,.toolbar,.tags,.route a,button,h2 { display:flex; align-items:center; }
+  .route { gap:13px; font:18px/1.2 var(--pixel); }
+  .route a { gap:7px; }
+  .route span { color:var(--vermilion); }
+  .article-page a:hover,button:hover { color:var(--vermilion); }
+  h1 { font:750 clamp(30px,2.95vw,42px)/1.43 var(--font-serif); letter-spacing:-.018em; text-wrap:balance; margin-block:20px 21px; overflow-wrap:anywhere; }
+  .byline { flex-wrap:wrap; gap:5px 18px; font-size:14px; color:var(--ink-muted); }
+  .byline a { color:var(--ink-primary); font-weight:650; }
+  time { font-family:var(--font-mono); }
+  .postage {
+    display:block; width:200px; padding:15px 15px 11px; transform:rotate(5deg); text-align:center;
+    font:17px/1.2 var(--pixel); color:var(--navy); background:#fff8e4; transition:transform .25s ease; margin-inline:auto;
+    mask:radial-gradient(circle at 5px 5px,transparent 2.9px,black 3.3px) -5px -5px/10px 10px, linear-gradient(black 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat;
+    background-color:#ffdd93;
   }
-
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.86rem;
-    color: var(--ink-muted);
-    margin-bottom: 24px;
+  .postage:hover { transform:rotate(-2deg); }
+  .postage svg,.postage img { width:100%; height:auto; margin-bottom:7px; border:1.5px solid var(--navy); }
+  .toolbar { margin-block:24px 32px; gap:10px; justify-content:space-between; padding-block:9px; border-block:1px dashed var(--border-strong); color:var(--ink-secondary); }
+  .tags { flex-wrap:wrap; gap:3px 16px; font-size:14px; }
+  button { background:none; padding:7px 0 7px 10px; border:0; gap:7px; font-size:14px; white-space:nowrap; cursor:pointer; }
+  .copy-fallback { width:100%; margin-bottom:16px; padding:8px; color:var(--ink-primary); background:var(--bg-card); }
+  .mobile-toc { display:none; padding:12px 16px; margin-bottom:28px; background:var(--bg-card); border:1px solid var(--border-strong); }
+  .mobile-toc summary { cursor:pointer; font-size:15px; font-weight:650; }
+  .mobile-toc a { display:block; margin-top:10px; font-size:14px; }
+  .article-main { min-width:0; max-width:780px; margin:auto; }
+  .article-toc { position:sticky; top:calc(var(--nav-height) + 34px); align-self:start; }
+  .article-toc h2 { font:22px var(--pixel); margin-bottom:18px; gap:9px; }
+  .article-toc nav { position:relative; max-height:calc(100dvh - var(--nav-height) - 114px); overflow:auto; scrollbar-width:thin; }
+  .toc-link { position:relative; display:block; font-size:14px; padding:7px 0 7px 22px; line-height:1.65; color:var(--ink-muted); }
+  .toc-link::before { content:''; position:absolute; left:5px; top:0; bottom:0; border-left:2px solid var(--border-strong); }
+  .toc-link::after { content:''; position:absolute; top:14px; left:1px; width:6px; height:6px; background:var(--bg-card); border:2px solid; border-radius:50%; box-sizing:content-box; }
+  .toc-link.is-active { color:var(--vermilion); font-weight:600; }
+  .toc-link.is-active::after { background:var(--accent); }
+  .sub { padding-left:36px; font-size:13px; }
+  .sub::after { width:4px; height:4px; left:2px; }
+  .neighbors { display:flex; justify-content:space-between; gap:26px; margin-top:38px; }
+  .neighbors a { flex:1; max-width:51%; font-size:15px; font-weight:580; line-height:1.7; }
+  .neighbors small { display:block; font:17px/1.6 var(--pixel); margin-bottom:5px; color:var(--ink-muted); }
+  .newer { margin-left:auto; text-align:right; }
+  @media(max-width:1050px) {
+    .article-layout.with-toc { display:block; }
+    .boarding { gap:24px; grid-template-columns:minmax(0,1fr) 185px; }
+    .postage { width:170px; }
+    .article-toc { display:none; }
+    .mobile-toc { display:block; max-width:780px; margin-inline:auto; }
+    .article-page { max-width:850px; }
+    .toolbar { margin-bottom:22px; }
   }
-
-  .breadcrumb a:hover {
-    color: var(--vermilion);
-  }
-
-  .article-header {
-    max-width: 740px;
-  }
-
-  .article-title {
-    font-size: clamp(1.7rem, 3.4vw, 2.32rem);
-    line-height: 1.35;
-    letter-spacing: 0.02em;
-  }
-
-  .article-meta {
-    margin-top: 16px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-    font-size: 0.88rem;
-    color: var(--ink-muted);
-  }
-
-  .meta-dot {
-    color: var(--ink-faint);
-  }
-
-  .article-tags {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .article-tag-link:hover {
-    color: var(--vermilion);
-    border-color: var(--vermilion-border);
-    background: var(--vermilion-soft);
-  }
-
-  .article-rule {
-    margin: 30px 0 38px;
-  }
-
-  .article-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 740px);
-    gap: 48px;
-    align-items: start;
-  }
-
-  .article-layout.has-toc {
-    grid-template-columns: minmax(0, 720px) 228px;
-    justify-content: space-between;
-  }
-
-  .article-colophon {
-    margin-top: 52px;
-    padding-top: 22px;
-    border-top: 1px dashed var(--border-hairline);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-serif);
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-  }
-
-  /* Prev / Next */
-  .article-nav {
-    margin-top: 34px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .nav-card {
-    padding: 18px 22px;
-    gap: 8px;
-  }
-
-  .nav-card--next {
-    text-align: right;
-  }
-
-  .nav-card__label {
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-  }
-
-  .nav-card__title {
-    font-family: var(--font-serif);
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--ink-primary);
-    line-height: 1.45;
-    transition: color 0.2s ease;
-  }
-
-  .nav-card:hover .nav-card__title {
-    color: var(--vermilion);
-  }
-
-  /* Desktop Sticky TOC */
-  .article-toc__sticky {
-    position: sticky;
-    top: 96px;
-    padding-left: 18px;
-    border-left: 1px solid var(--border-hairline);
-  }
-
-  .article-toc__title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-serif);
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--ink-primary);
-    margin-bottom: 14px;
-  }
-
-  .article-toc__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .toc-item--sub {
-    padding-left: 12px;
-  }
-
-  .toc-link {
-    display: block;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    color: var(--ink-muted);
-    transition: color 0.2s ease, transform 0.2s ease;
-  }
-
-  .toc-link:hover {
-    color: var(--ink-primary);
-  }
-
-  .toc-link.is-active {
-    color: var(--vermilion);
-    font-weight: 500;
-  }
-
-  @media (max-width: 1020px) {
-    .article-layout.has-toc {
-      grid-template-columns: minmax(0, 740px);
-    }
-
-    .article-toc {
-      display: none;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .article-nav {
-      grid-template-columns: 1fr;
-    }
-
-    .nav-card--next {
-      text-align: left;
-    }
-
-    .nav-card-spacer {
-      display: none;
-    }
+  @media(max-width:680px) {
+    .article-page { padding-inline:20px; }
+    .boarding { display:block; }
+    .postage { display:none; }
+    h1 { font-size:clamp(25px,6.4vw,34px); line-height:1.46; margin-block:16px; }
+    .byline { font-size:12px; gap:4px 10px; }
+    .toolbar { margin-top:18px; padding-block:9px; }
+    .tags { font-size:12px; gap:1px 9px; }
+    button { font-size:12px; gap:4px; }
+    .neighbors { display:grid; }
+    .neighbors a { max-width:none; text-align:left; margin:0; }
   }
 </style>

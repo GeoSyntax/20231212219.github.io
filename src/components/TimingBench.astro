@@ -1,0 +1,111 @@
+---
+const stages = [
+  { title:'DNS 解析', value:20, max:300, ink:'#2c96ad' },
+  { title:'TCP 连接', value:70, max:400, ink:'#7963ad' },
+  { title:'TLS 握手', value:90, max:500, ink:'#bc6125' },
+  { title:'传输准备', value:1, max:50, ink:'#80543f' },
+  { title:'等待首字节', value:419, max:1200, ink:'#c8473e' },
+  { title:'下载正文', value:40, max:700, ink:'#267f5a' }
+];
+const total = stages.reduce((n,s)=>n+s.value,0);
+const first = total - stages[stages.length-1].value;
+---
+<section id="timing-lab" aria-labelledby="timing-name">
+  <div class="lab-head">
+    <h2 id="timing-name">把 640 毫秒拆开看</h2>
+    <button type="button" data-reset>恢复示例</button>
+  </div>
+  <p>这里用的是文中的示例数据，不会发起网络请求。下方色条显示各段占总耗时的比例。</p>
+  <div class="metrics" aria-live="polite" aria-atomic="true">
+    <div>首字节 TTFB <strong><span id="first-byte">{first}</span> <small>ms</small></strong></div>
+    <div>总耗时 <strong><span id="elapsed">{total}</span> <small>ms</small></strong></div>
+  </div>
+  <div class="track" aria-hidden="true">
+    {stages.map(s=><span style={{background:s.ink,flexGrow:s.value}}></span>)}
+  </div>
+  <div class="knobs">
+    {stages.map(s=>(
+      <div class="knob" style={{'--stage':s.ink}}>
+        <label><span>{s.title}</span>
+          <input type="range" value={s.value} min="0" max={s.max} step="1"
+            aria-valuetext={s.value+' 毫秒'}/>
+        </label>
+        <output>{s.value} ms</output>
+      </div>
+    ))}
+  </div>
+  <div class="presets">
+    <button type="button" data-stage="0" data-ms="5">解析只花 5 ms</button>
+    <button type="button" data-stage="4" data-ms="90">首字节前的等待降到 90 ms</button>
+    <button type="button" data-stage="5" data-ms="20">正文下载时间减半</button>
+  </div>
+  <p id="timing-tip" aria-live="polite">试试只改最后一段，看第一口数据能不能提前到。</p>
+</section>
+<script>
+  function mountBench(lab: HTMLElement) {
+    const inputs = [...lab.querySelectorAll('input')];
+    const tip = lab.querySelector<HTMLElement>('#timing-tip')!;
+    const bars = lab.querySelectorAll<HTMLElement>('.track span');
+    const values = lab.querySelectorAll('output');
+    const baseline = inputs.reduce((sum,input)=>sum+Number(input.defaultValue),0);
+    const baseFirst = baseline - Number(inputs[inputs.length-1].defaultValue);
+    const change = (delta:number) => delta===0 ? '没变' : (delta>0?'增加 ':'减少 ') + Math.abs(delta)+' ms';
+    function update() {
+      let elapsed = 0;
+      inputs.forEach((input,i) => {
+        const n = input.valueAsNumber;
+        elapsed += n;
+        input.setAttribute('aria-valuetext', n+' 毫秒');
+        values[i].value = n+' ms';
+        bars[i].style.flexGrow = String(n);
+      });
+      const first = elapsed - inputs[inputs.length-1].valueAsNumber;
+      lab.querySelector('#first-byte')!.textContent = String(first);
+      lab.querySelector('#elapsed')!.textContent = String(elapsed);
+      tip.textContent = '和原来的示例相比，首字节时间' + change(first-baseFirst) + '，总耗时' + change(elapsed-baseline) + '。';
+    }
+    lab.addEventListener('input',update);
+    lab.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+      inputs.forEach(input=>input.value=input.defaultValue);
+      if (button.dataset.stage !== undefined) inputs[Number(button.dataset.stage)].value = button.dataset.ms!;
+      update();
+    }));
+  }
+  const lab = document.querySelector<HTMLElement>('#timing-lab');
+  if (lab) mountBench(lab);
+</script>
+<style>
+  section { margin:36px 0 22px; padding:clamp(15px,3vw,28px); background:#fffae9; color:#14283d; border:2px solid #132944; box-shadow:0 4px #132944; border-radius:7px; font:15px/1.65 var(--font-sans); scroll-margin-top:calc(var(--nav-height) + 18px); }
+  .lab-head, .presets { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .lab-head { justify-content:space-between; margin-bottom:12px; }
+  h2 { font:clamp(20px,3.8vw,28px)/1.35 var(--pixel); color:inherit; }
+  button { cursor:pointer; font:600 13px/1.4 var(--font-sans); padding:8px 12px; color:#14283d; border:1.5px solid; border-radius:4px; background:#fffdf7; box-shadow:0 2px; }
+  button:hover,button:focus-visible { background:#ffda77; }
+  .metrics { margin:20px 0 12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); font-size:14px; }
+  strong { display:block; font:clamp(27px,5.5vw,42px)/1.3 var(--arcade); font-weight:normal; }
+  small { font:15px var(--font-mono); margin-left:-.5em; }
+  .track { display:flex; height:23px; border:2px solid #132944; background:#ecdfc0; overflow:hidden; border-radius:4px; }
+  .track span { flex-basis:0; }
+  .knobs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 6%; margin:22px 0; }
+  .knob { position:relative; font-size:14px; }
+  label { display:block; }
+  label span { display:inline-flex; align-items:center; gap:7px; }
+  label span::before { content:''; display:block; width:11px; height:11px; background:var(--stage); }
+  output { position:absolute; top:2px; right:0; font:14px var(--font-mono); }
+  input { display:block; width:100%; height:26px; cursor:pointer; accent-color:var(--stage); margin:1px 0; }
+  #timing-tip { margin-top:19px; padding-top:12px; border-top:1px dashed #b8a97b; font-weight:550; }
+  :global(html:not(.js)) :is(.knobs,.presets,#timing-tip,[data-reset]) { display:none; }
+  @media(max-width:565px) {
+    .knobs { gap:9px 5%; margin:15px 0; }
+    .knob,output,.presets button { font-size:12px; }
+    label span { gap:4px; }
+    label span::before { width:8px; height:8px; }
+    .presets { gap:8px; }
+    .presets button { padding:7px 9px; }
+  }
+  @media(max-width:351px) {
+    .knobs { grid-template-columns:1fr; gap:5px; }
+    .lab-head { gap:5px; }
+    .lab-head button { font-size:12px; padding:6px; }
+  }
+</style>
